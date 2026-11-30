@@ -4,3 +4,6 @@ Prefer WebAuthn/passkeys with verified origin and RP ID, or vetted TOTP implemen
 Require existing verified account, explicit revocable grant, fresh second-factor verification bound to session, maximum step-up lifetime 10 minutes (provisional), rate limits and audit.
 Enrollment and recovery require separate identity verification. Never log secrets or recovery codes. Revocation and password reset invalidate elevated sessions. No self-grant.
 Test missing factor, replay, expired challenge, wrong origin, concurrent use, revoked grant, disabled account, reset and recovery. Choose implementation before adding dependencies.
+
+## Library selection (2026-11-30)
+Select Duo Labs py_webauthn (PyPI distribution webauthn==3.0.1, released 2026-09-25, Python >=3.10; CI uses 3.12). Sources: https://pypi.org/project/webauthn/ and https://github.com/duo-labs/py_webauthn . Use the four public generate/verify APIs, require user verification, exact origin and RP ID, one-use session-bound challenges, stored credential public key and sign counter. No custom signature verification. Documentation site examples are v2.2; verify actual pinned API in CI before enabling. Package installation and dependency compatibility remain runtime gates; no admin routes enabled.
