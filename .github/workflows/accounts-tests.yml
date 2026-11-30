@@ -36,3 +36,18 @@ jobs:
         env:
           ESTOA_MIGRATION_PREVIEW: "true"
       - run: python -m unittest discover -s tests -p 'test_accounts*.py' -v
+      - name: Restore disposable database and rerun account tests
+        env:
+          PGPASSWORD: test
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+          dump="$(mktemp)"
+          trap 'rm -f "$dump"' EXIT
+          pg_dump -h localhost -U test -Fc -f "$dump" estoa_test
+          createdb -h localhost -U test estoa_restore
+          pg_restore -h localhost -U test --exit-on-error -d estoa_restore "$dump"
+          export ESTOA_DATABASE_URL=postgresql://test:test@localhost:5432/estoa_restore
+          python -c 'from accounts_readiness import database_ready; assert database_ready()'
+          python -m unittest discover -s tests -p 'test_accounts*.py' -v
