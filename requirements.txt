@@ -4,3 +4,4 @@ pandas>=2.2,<3
 astral>=3.2,<4
 argon2-cffi==25.1.0
 psycopg[binary]==3.2.13
+webauthn==3.0.1
