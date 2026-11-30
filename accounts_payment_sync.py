@@ -19,6 +19,9 @@ def reconcile_subscription(provider_id, event_id):
         if recurring.get("currency_id")!="CLP" or recurring.get("transaction_amount")!=row["amount_clp"] or row["amount_clp"]!=LAUNCH_PRICE_CLP or recurring.get("frequency")!=1 or recurring.get("frequency_type")!="months":
             raise ValueError("Subscription terms mismatch")
         status=data.get("status")
+        # Mercado Pago uses canceled; internal schema uses cancelled.
+        if status=="canceled":
+            status="cancelled"
         if status not in {"pending","authorized","paused","cancelled","expired"}:
             raise ValueError("Unknown provider status")
         conn.execute("""UPDATE subscriptions SET status=%s,verified_at=now(),
