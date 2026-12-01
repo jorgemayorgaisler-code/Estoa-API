@@ -1,7 +1,10 @@
 from accounts_store import connection
 
-def admin_summary(account_id):
+def admin_summary(account_id=None, *, session_token=None):
     with connection() as conn:
+        if session_token is not None:
+            from accounts_admin_mfa import require_step_up
+            account_id = require_step_up(conn, session_token)
         row=conn.execute("""SELECT a.id FROM accounts a JOIN account_admin_grants g ON g.account_id=a.id
             WHERE a.id=%s AND a.disabled_at IS NULL AND a.email_verified_at IS NOT NULL AND g.revoked_at IS NULL
             FOR SHARE OF a,g""",(account_id,)).fetchone()

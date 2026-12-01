@@ -6,7 +6,8 @@ from accounts_store import connection
 
 POLICIES = {"login_ip": (50, 900), "login_email": (8, 900),
             "register_ip": (10, 3600), "reset_ip": (10, 3600),
-            "reset_email": (3, 3600), "verify_ip": (30, 900)}
+            "reset_email": (3, 3600), "verify_ip": (30, 900),
+            "admin_mfa": (20, 900)}
 
 def allow_attempt(policy, identifier):
     limit, seconds = POLICIES[policy]

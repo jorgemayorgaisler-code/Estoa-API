@@ -16,3 +16,15 @@ https://www.mercadopago.cl/developers/es/docs/subscriptions/integration-configur
 https://www.mercadopago.cl/developers/es/docs/subscriptions/subscription-management
 
 Confirmed POST /preapproval with pending status and GET /preapproval/{id}, GET /authorized_payments/{id}, GET /v1/payments/{id}. Provider cancellation spelling is canceled; normalize to internal cancelled. This does not resolve paid-through cancellation policy. Official notification documentation confirms 200/201 acknowledgement within 22 seconds and retry delivery. Task 25 remains open pending authoritative response field and billing boundary verification; no sandbox request made. ESTOA trial remains separate from provider billing.
+
+## Commercial trial boundary 2026-12-01
+
+Mercado Pago documents pending subscriptions as buyer-initiated checkout and
+authorized subscriptions as recurring billing. ESTOA starts the free month in its own
+database. During an active trial the backend rejects checkout before reserving anything.
+Expiry creates no subscription. Paid checkout at CLP 990 per month requires a separate
+request with explicit consent. The exact response fields and webhook behavior still
+require a sandbox merchant and buyer.
+
+- [Pending subscriptions](https://www.mercadopago.cl/developers/es/docs/subscriptions/integration-configuration/subscription-no-associated-plan/pending-payments)
+- [Authorized payments](https://www.mercadopago.cl/developers/es/docs/subscriptions/integration-configuration/subscription-no-associated-plan/authorized-payments)

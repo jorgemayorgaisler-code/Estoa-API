@@ -20,9 +20,9 @@ Status is evidence-based; implemented does not mean deployed.
 17. Test rejected deletion resubmission policy — verified at 5cfae28.
 18. Validate admin isolation. — verified at 5dd0ae1.
 19. Validate aggregate metrics with fixtures. — verified at 5dd0ae1.
-20. Select maintained MFA library and review compatibility.
-21. Implement MFA enrollment and verification.
-22. Test MFA replay and revocation.
+20. Select maintained MFA library and review compatibility — verified locally with Python 3.12.16 and `webauthn==3.0.1`.
+21. Implement MFA enrollment and verification — backend verified in isolated PostgreSQL with signed WebAuthn responses from a software authenticator. Physical authenticator and browser acceptance remain open.
+22. Test MFA replay and revocation — verified locally for concurrent assertion consumption, session binding, expiration, origin, user verification, signature counter, logout, credential revocation and revoke/regrant.
 23. Verify commercial frontend with preview flags enabled — verified at ee9180d.
 24. Test mobile account flow.
 25. Verify authoritative payment contract.
@@ -39,3 +39,14 @@ Evidence 2026-11-27: commit 5dd0ae1133627a816414c3e0c653598094f41f6f; accounts r
 Evidence update: accounts run 46000894344 success at 5cfae28; commercial build 46001336688, SHOA 46001336517, accounts 46001336556, safety 46001336592, transport 46001336511 all success at ee9180d. Commercial compilation is not runtime acceptance.
 
 Evidence 2026-11-30: commit a5eeef78101fe4069bb5bf040f0b9f5ceed22a29; accounts run 46431448472 job 141892007972 step 8 succeeded: pg_dump, createdb, pg_restore --exit-on-error, readiness assertion and 76 account tests passed both before and after restore. https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46431448472/job/141892007972 . Task 28: disposable CI recovery verified; isolated release database recovery and retained-data integrity checks remain pending, so task not closed. Frontend 46431448476, safety 46431448462, transport 46431448466, SHOA 46431448409 all successful. Payment tests passed with fixtures; external sandbox and authoritative contract remain pending. No production changes.
+
+## Acceptance evidence 2026-12-01
+
+- Tasks 20–22. Python 3.12.16, PostgreSQL 16.16 and the pinned WebAuthn library ran the account suite with migration 015. The test authenticator generated an EC key and signed assertions. One of two concurrent submissions succeeded. The public admin isolation test passed.
+- Task 24. Both Vite builds passed. Chromium with Playwright iPhone 13 and Pixel 7 profiles passed account submission, login, permanent station selection, trial activation, checkout disabled before consent, logout and viewport width. Preview API responses were synthetic. Physical iOS and Android tests against the isolated API remain open.
+- Task 28. Local `pg_dump -Fc`, `createdb`, `pg_restore --exit-on-error` and the migration digest readiness check passed. A disabled synthetic account and its linked `CUR001` entitlement survived. All 81 account tests passed before and after restore, including the checkout guard during an active trial. The recovery rehearsal for the isolated release database remains open.
+- Sync verification. Render shows both ESTOA services following `main`. `estoa-api` has automatic deploy off. `estoa-web` deploys on commits to `main`. The workflows matching a development branch push run account and private transport tests.
+- Commercial criteria for sign-off. First month free in America/Santiago, no payment method required to activate, and no charge or subscription created on expiry. Once the trial ends, a subscriber must explicitly opt in to ESTOA Premium at CLP 990 per month via Mercado Pago.
+- Open for launch. Verify physical mobile devices and authenticators in the isolated preview. Capture Mercado Pago sandbox checkout, webhook delivery and authoritative invoice, payment and period fields. Restore the release database in isolation. Approve the final legal text and digest before publication. Record the launch decision after these checks.
+
+Verified checklist tasks: 23 of 30 (76.7%). Release acceptance is pending.
