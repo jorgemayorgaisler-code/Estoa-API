@@ -15,8 +15,14 @@ class NoRedirect(HTTPRedirectHandler):
 
 def provider_request(path, payload=None):
     token=os.environ.get("ESTOA_MP_TEST_ACCESS_TOKEN","")
-    if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not token.startswith("TEST-"):
+    if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not token.startswith(("TEST-","APP_USR-")):
         raise RuntimeError("Sandbox credentials required")
+    if token.startswith("APP_USR-"):
+        identity=Request(BASE+"/users/me", headers={"Authorization":"Bearer "+token})
+        with build_opener(NoRedirect()).open(identity,timeout=15) as response:
+            user=json.loads(response.read(1048576))
+        if str(user.get("id"))!="3753384627" or "test_user" not in user.get("tags",[]):
+            raise RuntimeError("Verified sandbox seller required")
     req=Request(BASE+path, data=json.dumps(payload).encode() if payload is not None else None,
                 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
                 method="POST" if payload is not None else "GET")
