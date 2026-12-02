@@ -41,6 +41,11 @@ def create_pending_subscription(account_id, verified_email):
     parsed=urlsplit(back_url)
     if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
         raise RuntimeError("HTTPS return URL required")
+    buyer=os.environ.get("ESTOA_SANDBOX_BUYER_EMAIL","")
+    if buyer:
+        if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not buyer.endswith("@testuser.com") or not os.environ.get("ESTOA_MP_TEST_ACCESS_TOKEN","").startswith("APP_USR-"):
+            raise RuntimeError("Sandbox buyer override rejected")
+        verified_email=buyer
     return provider_request("/preapproval", {
         "reason":"ESTOA Premium",
         "external_reference":str(account_id),
