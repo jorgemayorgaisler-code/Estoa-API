@@ -53,3 +53,15 @@ Evidence 2026-11-30: commit a5eeef78101fe4069bb5bf040f0b9f5ceed22a29; accounts r
 - Open for launch. Verify physical mobile devices and authenticators in the isolated preview. Capture Mercado Pago sandbox checkout, webhook delivery and authoritative invoice, payment and period fields. Restore the release database in isolation. Approve the final legal text and digest before publication. Record the launch decision after these checks.
 
 Verified checklist tasks: 22 of 30 (73.3%). Task 21 is partially verified (backend/software authenticator), not closed until physical authenticator and browser acceptance. Open tasks: 21 and 24–30. Release acceptance is pending. Reconciled 2026-12-02 from the existing task-level evidence; no new test execution or acceptance claimed.
+
+## Payment contract research — 2026-12-02
+
+Official Chile reference reviewed: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/overview ; creation schema: https://www.mercadopago.cl/developers/en/reference/online-payments/subscriptions/create-preapproval/post ; subscription notifications: https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks .
+
+Acceptance matrix for tasks 25–26 (requirements, not test results):
+- Trial activation and expiry must not call the provider. Only explicit post-trial consent permits POST /preapproval, with CLP 990 monthly and an account-bound external_reference.
+- Reconcile subscription identity via GET /preapproval/{id}; authorization alone is not proof of a settled installment.
+- For subscription_authorized_payment, retrieve GET /authorized_payments/{id}; reconcile the linked subscription and payment using GET /v1/payments/{id}. A processed invoice alone is insufficient: declined installments can also be processed. Require confirmed approved payment, matching currency, amount and account linkage before granting paid access.
+- Authenticate webhook signature and request identity; retrieve authoritative provider data instead of trusting notification body. Exercise duplicate, reordered, invalid-signature and mismatched-account events without extending access twice.
+- Capture redacted sandbox responses for invoice/payment linkage and actual billing-period fields; do not infer paid-through date from notification arrival or subscription authorization. Verify seller and buyer are distinct test identities. Never store credentials or card data in evidence.
+- Sources reviewed only; code mapping, live sandbox response schema, period semantics and end-to-end acceptance remain open. No provider calls, charges or production changes. Verified count remains 22/30.
