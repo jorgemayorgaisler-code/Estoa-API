@@ -22,22 +22,17 @@ def main():
                 matches=[x for x in result.get("results",[]) if str(x.get("external_reference"))==str(row["account_id"])]
                 print("Current seller matching subscriptions:",len(matches),"statuses:",[x.get("status") for x in matches])
                 print("Provider reported total:",result.get("paging",{}).get("total","unknown"))
-                from accounts_payments import NoRedirect
-                from urllib.request import Request, build_opener
-                import json
-                token=os.environ.get("ESTOA_MP_PREVIOUS_TEST_ACCESS_TOKEN","")
-                print("Previous token configured:",bool(token),"valid prefix:",token.startswith("TEST-"),"trimmed prefix valid:",token.strip().startswith("TEST-"))
-                if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not token.startswith("TEST-"):
-                    raise RuntimeError("Previous test token required")
-                url="https://api.mercadopago.com/preapproval/search?"+urlencode({"external_reference":str(row["account_id"]),"limit":100})
-                with build_opener(NoRedirect()).open(Request(url,headers={"Authorization":"Bearer "+token},method="GET"),timeout=15) as response:
-                    raw=response.read(1048577)
-                    if len(raw)>1048576: raise ValueError("Response too large")
-                    previous=json.loads(raw)
-                matches=[x for x in previous.get("results",[]) if str(x.get("external_reference"))==str(row["account_id"])]
-                print("Previous credential matching subscriptions:",len(matches),"statuses:",[x.get("status") for x in matches])
-                print("Previous credential reported total:",previous.get("paging",{}).get("total","unknown"))
+                if os.environ.get("ESTOA_SANDBOX_RELEASE_RESERVATION")!="true":
+                    continue
+                if row["status"]!="review_required" or row["provider_id"] or matches or result.get("paging",{}).get("total")!=0:
+                    raise RuntimeError("Reservation not eligible")
+                account=conn.execute("SELECT id FROM accounts WHERE id=%s FOR UPDATE",(row["account_id"],)).fetchone()
+                if not account or conn.execute("SELECT 1 FROM subscriptions WHERE account_id=%s",(row["account_id"],)).fetchone():
+                    raise RuntimeError("Existing subscription")
+                deleted=conn.execute("DELETE FROM checkout_reservations WHERE account_id=%s AND status='review_required' AND provider_id IS NULL RETURNING request_id",(row["account_id"],)).fetchone()
+                if deleted:
+                    print("Sandbox reservation released after confirmed local credential rejection")
     except Exception as exc:
-        print("Sandbox identity check failed:",type(exc).__name__,getattr(exc,"code",""))
+        print("Sandbox diagnostic failed:",type(exc).__name__,getattr(exc,"code",""))
 if __name__=="__main__":
     main()
