@@ -21,7 +21,7 @@ class PaymentTests(unittest.TestCase):
     @patch.dict("os.environ",{"ESTOA_MP_MODE":"sandbox","ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"})
     @patch("accounts_payments.build_opener")
     def test_response_validation(self, opener):
-        response=opener.return_value.open.return_value.__enter__.return_value
+        response=opener.return_value.open.return_value
         for raw in (b"[]",b"x"*1048577):
             response.read.return_value=raw
             with self.assertRaises(ValueError):
