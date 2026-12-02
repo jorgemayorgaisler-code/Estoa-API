@@ -65,3 +65,9 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 - Authenticate webhook signature and request identity; retrieve authoritative provider data instead of trusting notification body. Exercise duplicate, reordered, invalid-signature and mismatched-account events without extending access twice.
 - Capture redacted sandbox responses for invoice/payment linkage and actual billing-period fields; do not infer paid-through date from notification arrival or subscription authorization. Verify seller and buyer are distinct test identities. Never store credentials or card data in evidence.
 - Sources reviewed only; code mapping, live sandbox response schema, period semantics and end-to-end acceptance remain open. No provider calls, charges or production changes. Verified count remains 22/30.
+
+## CI regression and corrective changes — 2026-12-02
+
+- Commit `9a1985f22a17b754a35b31858f013cefcc2f7862`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315378/job/143790121658) ran 82 tests, with one failure and one error. New authoritative payment evidence test passed. Restore step skipped. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315379) passed.
+- `9242a65e4e6bd3d5cc3889141cd20a966a8469ad` corrects the mocked bounded response reader; `f810be966971232bbd1ee3da6180639c494662ab` restores lowercase data ID canonicalization in the HMAC manifest, consistent with existing signature test and provider guidance at https://www.mercadopago.cl/developers/en/docs/wallet-connect/notifications . Subscription-specific sandbox acceptance still required. No fallback signature acceptance added.
+- Corrective commits are implemented, not yet CI-verified. Historical checklist count remains 22/30; current account CI is not green until rerun succeeds. No task closed, no provider calls or production deployment.
