@@ -32,7 +32,7 @@ def verify_signature(data_id, request_id, signature, now=None):
         timestamp/=1000
     if abs((time.time() if now is None else now)-timestamp)>300:
         return reject("timestamp outside allowed window")
-    manifest=f"id:{data_id};request-id:{request_id};ts:{ts};"
+    manifest=f"id:{data_id.lower()};request-id:{request_id};ts:{ts};"
     expected=hmac.new(secret.encode(),manifest.encode(),hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected,digest.lower()):
         return reject('HMAC mismatch')
