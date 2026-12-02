@@ -25,6 +25,8 @@ export default function AccountPanel({apiBase, stations=[], sessionToken, onSess
       ...(body?{body:JSON.stringify(body)}:{})
     });
     if(response.status===401&&token){setToken("");setStatus(null);setTrial(null);setConsent(false);throw Error("Sesión vencida. Inicia sesión nuevamente.");}
+    if(path==="me/checkout"&&response.status===409) throw Error("Contratación pendiente de revisión. No vuelvas a intentar hasta resolverla.");
+    if(path==="me/checkout"&&response.status===503) throw Error("No se pudo iniciar el pago. No se ha confirmado una suscripción; contacta con soporte antes de reintentar.");
     if(!response.ok) throw Error(response.status===429?"Demasiados intentos. Intenta más tarde.":"No se pudo completar la solicitud.");
     return response.status===204?null:response.json();
   }
@@ -67,12 +69,13 @@ export default function AccountPanel({apiBase, stations=[], sessionToken, onSess
     <article className="estoa-premium"><h3>ESTOA Premium</h3><strong>Primer mes gratis</strong><p>$990 CLP al mes después, si decides suscribirte.</p><p>Todas las estaciones. El mes gratuito no genera cobros automáticos.</p>
       {token&&<button disabled={busy||!!trial||!!status?.activated_at||!status} onClick={()=>run(async()=>{setTrial(await request("me/trial"));setStatus(await request("me",null,"GET"))})}>Activar mes gratuito</button>}
       {token&&status?.plan==="free"&&import.meta.env.VITE_PAYMENT_PREVIEW==="true"&&<><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Acepto contratar Premium por $990 CLP mensuales mediante Mercado Pago.</label><button disabled={busy||!consent} onClick={()=>run(async()=>{const data=await request("me/checkout",{consent:true});const url=new URL(data.checkout_url);if(url.protocol!=="https:"||!["www.mercadopago.cl","www.mercadopago.com","www.mercadopago.com.ar"].includes(url.hostname)||url.username||url.password||url.port)throw Error("Enlace de pago inválido");window.location.assign(url.href)})}>Contratar Premium</button></>}
+      {token&&message&&<p role="status" aria-live="polite">{message}</p>}
       {status&&<p>Plan vigente: {status.plan==="premium"?"Premium":"Free"}</p>}
       {expiry&&<p>{days>0?"Periodo gratuito: "+days+" días restantes. ":"Periodo gratuito finalizado. "}Vencimiento: {new Date(expiry).toLocaleString("es-CL",{timeZone:"America/Santiago"})}</p>}
     </article>
     {token&&import.meta.env.VITE_COMMERCIAL_PREVIEW==="true"&&<AccountSecurity key={token} apiBase={apiBase} token={token} onSignedOut={()=>{setToken("");setStatus(null);setTrial(null);setConsent(false);setMessage("Inicia sesión nuevamente.")}}/>}
     {token&&import.meta.env.VITE_COMMERCIAL_PREVIEW==="true"&&import.meta.env.VITE_DELETION_PREVIEW==="true"&&<AccountPrivacy key={token} apiBase={apiBase} token={token} onExpired={()=>{setToken("");setStatus(null)}}/>}
     {token&&import.meta.env.VITE_COMMERCIAL_PREVIEW==="true"&&import.meta.env.VITE_TERMS_PREVIEW==="true"&&<AccountTerms key={token} apiBase={apiBase} token={token} onExpired={()=>{setToken("");setStatus(null)}}/>}
-    <p role="status" aria-live="polite">{message}</p>
+    {!token&&<p role="status" aria-live="polite">{message}</p>}
   </section>
 }
