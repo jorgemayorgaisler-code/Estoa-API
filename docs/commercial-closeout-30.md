@@ -52,4 +52,4 @@ Evidence 2026-11-30: commit a5eeef78101fe4069bb5bf040f0b9f5ceed22a29; accounts r
 - Commercial criteria for sign-off. First month free in America/Santiago, no payment method required to activate, and no charge or subscription created on expiry. Once the trial ends, a subscriber must explicitly opt in to ESTOA Premium at CLP 990 per month via Mercado Pago.
 - Open for launch. Verify physical mobile devices and authenticators in the isolated preview. Capture Mercado Pago sandbox checkout, webhook delivery and authoritative invoice, payment and period fields. Restore the release database in isolation. Approve the final legal text and digest before publication. Record the launch decision after these checks.
 
-Verified checklist tasks: 23 of 30 (76.7%). Release acceptance is pending.
+Verified checklist tasks: 22 of 30 (73.3%). Task 21 is partially verified (backend/software authenticator), not closed until physical authenticator and browser acceptance. Open tasks: 21 and 24–30. Release acceptance is pending. Reconciled 2026-12-02 from the existing task-level evidence; no new test execution or acceptance claimed.
