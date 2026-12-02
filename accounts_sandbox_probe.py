@@ -26,6 +26,7 @@ def main():
                 from urllib.request import Request, build_opener
                 import json
                 token=os.environ.get("ESTOA_MP_PREVIOUS_TEST_ACCESS_TOKEN","")
+                print("Previous token configured:",bool(token),"valid prefix:",token.startswith("TEST-"),"trimmed prefix valid:",token.strip().startswith("TEST-"))
                 if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not token.startswith("TEST-"):
                     raise RuntimeError("Previous test token required")
                 url="https://api.mercadopago.com/preapproval/search?"+urlencode({"external_reference":str(row["account_id"]),"limit":100})
