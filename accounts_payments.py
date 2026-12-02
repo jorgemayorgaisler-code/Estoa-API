@@ -26,7 +26,19 @@ def provider_request(path, payload=None):
     req=Request(BASE+path, data=json.dumps(payload).encode() if payload is not None else None,
                 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
                 method="POST" if payload is not None else "GET")
-    with build_opener(NoRedirect()).open(req,timeout=15) as response:
+    try:
+        response=build_opener(NoRedirect()).open(req,timeout=15)
+    except HTTPError as exc:
+        # Log only recognized validation categories, never raw provider data.
+        try:
+            error=json.loads(exc.read(16384))
+            message=str(error.get("message","")).lower()
+            categories=[word for word in ("payer_email","payer","collector","transaction_amount","minimum","maximum","currency","back_url","auto_recurring","frequency","test","card","status","application","preapproval","invalid","required","country") if word in message]
+            print("Mercado Pago validation:",exc.code,"categories:",categories,flush=True)
+        except Exception:
+            print("Mercado Pago validation:",exc.code,"unclassified",flush=True)
+        raise
+    with response:
         raw=response.read(1048577)
         if len(raw)>1048576:
             raise ValueError("Provider response too large")
