@@ -35,6 +35,17 @@ def provider_request(path, payload=None):
             message=str(error.get("message","")).lower()
             categories=[word for word in ("payer_email","payer","collector","transaction_amount","minimum","maximum","currency","back_url","auto_recurring","frequency","test","card","status","application","preapproval","invalid","required","country") if word in message]
             print("Mercado Pago validation:",exc.code,"categories:",categories,flush=True)
+            import re
+            def safe(value):
+                value=str(value)[:1000]
+                value=re.sub(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+", "[email]", value)
+                value=re.sub(r"(?:APP_USR|TEST)-[^\s,;]+", "[credential]", value, flags=re.I)
+                value=re.sub(r"\b\d{6,}\b", "[id]", value)
+                value=re.sub(r"https?://[^\s]+", "[url]", value)
+                return value
+            causes=error.get("cause",[])
+            if not isinstance(causes,list): causes=[causes]
+            print("Mercado Pago support diagnostic:",json.dumps({"message":safe(error.get("message","")),"error":safe(error.get("error","")),"cause":[{k:safe(c[k]) for k in ("code","description","message") if k in c} if isinstance(c,dict) else safe(c) for c in causes[:5]]}),flush=True)
         except Exception:
             print("Mercado Pago validation:",exc.code,"unclassified",flush=True)
         raise
