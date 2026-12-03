@@ -1,4 +1,12 @@
 # Mercado Pago notification contract
+
+## Sandbox simulator diagnostics — 2026-12-03
+
+Render recorded `HMAC mismatch` at 18:25:58, 18:27:56 and 18:28:08 UTC. This branch of the deployed validator requires a configured secret, valid query ID and request ID, a parseable signature and a timestamp within the allowed window. It only runs after calculating HMAC-SHA256 over the canonical manifest. The logs do not establish which application signed the delivery or whether its signing key matches the sandbox setting.
+
+Use the **Webhook signing secret** from the exact Mercado Pago Developers application used by the simulator in the Render service `estoa-api-sandbox` variable `ESTOA_MP_WEBHOOK_SECRET`. Preserve the key bytes and keep the value in the secret settings. After verifying the configuration, rerun the simulator using `subscription_preapproval` and the existing sandbox subscription ID. Check for HTTP 200 and inbox acceptance. This test uses the existing subscription and does not start a checkout.
+
+The manifest preserves the original request ID and timestamp text and lowercases the query `data.id`. Seconds and milliseconds are interpreted only for the five-minute freshness check. The receiver rejects duplicate signed headers and does not accept body IDs for signature validation. [Mercado Pago signature reference](https://www.mercadopago.cl/developers/es/docs/wallet-connect/notifications).
 Reviewed 2026-11-26:
 https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks
 https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/additional-info

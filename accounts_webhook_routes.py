@@ -11,8 +11,12 @@ def build_webhook_router():
         ids=request.query_params.getlist("data.id")
         if len(ids)!=1:
             raise HTTPException(400,"Invalid resource identifier")
+        request_ids=request.headers.getlist("x-request-id")
+        signatures=request.headers.getlist("x-signature")
+        if len(request_ids)!=1 or len(signatures)!=1:
+            raise HTTPException(401,"Invalid signature")
         try:
-            receive_notification(ids[0],request.headers.get("x-request-id"),request.headers.get("x-signature"))
+            receive_notification(ids[0],request_ids[0],signatures[0])
         except PermissionError:
             raise HTTPException(401,"Invalid signature")
         except ValueError:
