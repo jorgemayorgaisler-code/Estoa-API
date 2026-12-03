@@ -68,3 +68,27 @@ class PaymentTests(unittest.TestCase):
                     provider_request("/preapproval", {"status":"pending"})
                 self.assertEqual(opener.return_value.open.call_count,1)
                 self.assertEqual(opener.return_value.open.call_args.args[0].get_method(),"GET")
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox","ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_verified_seller_allows_pending_subscription(self, opener):
+        import json
+        from unittest.mock import MagicMock
+        identity, subscription = MagicMock(), MagicMock()
+        identity.__enter__.return_value.read.return_value = b'{"id":3753384627,"tags":["test_user"]}'
+        subscription.read.return_value = b'{"id":"sandbox-subscription","status":"pending"}'
+        opener.return_value.open.side_effect = [identity, subscription]
+        with patch.dict("os.environ", {"ESTOA_MP_BACK_URL":"https://example.test/return"}):
+            result = create_pending_subscription("account-test", "payer@example.test")
+        self.assertEqual(result["status"], "pending")
+        calls = opener.return_value.open.call_args_list
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0].args[0].full_url, "https://api.mercadopago.com/users/me")
+        req = calls[1].args[0]
+        self.assertEqual(req.full_url, "https://api.mercadopago.com/preapproval")
+        self.assertEqual(req.get_method(), "POST")
+        payload = json.loads(req.data)
+        self.assertEqual(payload["external_reference"], "account-test")
+        self.assertEqual(payload["auto_recurring"], {"frequency":1,"frequency_type":"months","transaction_amount":990,"currency_id":"CLP"})
+        self.assertEqual(payload["status"], "pending")
+        self.assertNotIn("card_token_id", payload)
