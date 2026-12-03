@@ -35,7 +35,7 @@ jobs:
       - run: python -c 'from accounts_migrate import migrate; print(migrate())'
         env:
           ESTOA_MIGRATION_PREVIEW: "true"
-      - run: python -m unittest discover -s tests -p 'test_accounts*.py' -v
+      - run: python -m unittest discover -s tests -v
       - name: Restore disposable database and rerun account tests
         env:
           PGPASSWORD: test
@@ -44,21 +44,11 @@ jobs:
           container="${{ job.services.postgres.id }}"
           dump="$(mktemp)"
           trap 'rm -f "$dump"' EXIT
-          docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U test -d estoa_test <<'SQL'
-          INSERT INTO accounts(id,email,password_hash,disabled_at)
-          VALUES ('9b0666a7-a404-4f82-93db-a2d506aeaa27','restore-probe@example.test','disabled-fixture',now());
-          INSERT INTO free_station_entitlements(account_id,station_id)
-          VALUES ('9b0666a7-a404-4f82-93db-a2d506aeaa27','CUR001');
-          SQL
+          docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U test -d estoa_test < tests/restore_fixture.sql
           docker exec "$container" pg_dump -U test -Fc estoa_test > "$dump"
           docker exec "$container" createdb -U test estoa_restore
           docker exec -i "$container" pg_restore -U test --exit-on-error -d estoa_restore < "$dump"
           export ESTOA_DATABASE_URL=postgresql://test:test@localhost:5432/estoa_restore
-          retained="$(docker exec -i "$container" psql -XAt -v ON_ERROR_STOP=1 -U test -d estoa_restore <<'SQL'
-          SELECT a.email, f.station_id FROM accounts a JOIN free_station_entitlements f ON f.account_id=a.id
-          WHERE a.id='9b0666a7-a404-4f82-93db-a2d506aeaa27' AND a.disabled_at IS NOT NULL;
-          SQL
-          )"
-          test "$retained" = 'restore-probe@example.test|CUR001'
+          docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U test -d estoa_restore < tests/restore_verify.sql
           python -c 'from accounts_readiness import database_ready; assert database_ready()'
           python -m unittest discover -s tests -p 'test_accounts*.py' -v
