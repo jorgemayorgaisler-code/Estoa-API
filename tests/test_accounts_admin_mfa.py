@@ -144,3 +144,18 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options)))
         logout(self.token)
         self.assertEqual(self.summary(self.token), 401)
+
+    def test_operator_recovery_requires_fresh_enrollment_and_step_up(self):
+        self.enroll()
+        previous = self.authenticator
+        revoke_credential(self.account_id)
+        with self.assertRaises(PermissionError):
+            self.mfa.begin(self.token, "verify")
+        self.authenticator = Authenticator()
+        self.enroll()
+        self.assertEqual(self.summary(self.token), 403)
+        options = self.mfa.begin(self.token, "verify")
+        self.assertFalse(self.mfa.finish(self.token, "verify", previous.response("get", options)))
+        options = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options)))
+        self.assertEqual(self.summary(self.token), 200)
