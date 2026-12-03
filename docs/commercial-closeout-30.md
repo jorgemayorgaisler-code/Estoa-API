@@ -87,3 +87,7 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 ## Seller hardening CI verification — 2026-12-03
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47036813912/job/144014974795) and [private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47036813928/job/144014974582) completed successfully for commit 4f393a1ce72ba125cac96bb8c41ad9ff99029c49. Accounts logs report 84 tests passing. This verifies the mocked seller hardening, not the external sandbox contract. Tasks 25–26 and 28 remain open; verified count 22/30. No provider calls or production changes.
+
+## Positive sandbox seller contract — 2026-12-03
+
+- Commit dbc0e96cc1f79d2660c7ab8d896f131ba4470841 adds a mocked positive-path test: verified test seller identity precedes POST /preapproval, account reference is preserved, monthly CLP 990 and pending status are required, and no card token is supplied. CI execution not yet verified. No provider calls, charges or production changes. Tasks 25–26 remain open; verified count 22/30.
