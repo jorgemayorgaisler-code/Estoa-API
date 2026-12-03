@@ -20,8 +20,7 @@ def main():
                 print("Local reservation status:",row["status"],"provider linked:",bool(row["provider_id"]))
                 result=provider_request("/preapproval/search?"+urlencode({"external_reference":str(row["account_id"]),"limit":100}))
                 matches=[x for x in result.get("results",[]) if str(x.get("external_reference"))==str(row["account_id"])]
-                print("Current seller matching subscriptions:",len(matches),"statuses:",[x.get("status") for x in matches])
-                print("Provider reported total:",result.get("paging",{}).get("total","unknown"))
+                print("Current seller matching subscriptions:", len(matches))
                 if os.environ.get("ESTOA_SANDBOX_RELEASE_RESERVATION")!="true":
                     continue
                 if row["status"]!="review_required" or row["provider_id"] or matches or result.get("paging",{}).get("total")!=0:
