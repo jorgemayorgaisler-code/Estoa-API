@@ -20,8 +20,17 @@ def provider_request(path, payload=None):
     if token.startswith("APP_USR-"):
         identity=Request(BASE+"/users/me", headers={"Authorization":"Bearer "+token})
         with build_opener(NoRedirect()).open(identity,timeout=15) as response:
-            user=json.loads(response.read(1048576))
-        if str(user.get("id"))!="3753384627" or "test_user" not in user.get("tags",[]):
+            raw=response.read(1048577)
+        if len(raw)>1048576:
+            raise RuntimeError("Invalid sandbox seller response")
+        try:
+            user=json.loads(raw)
+        except (ValueError, UnicodeError) as exc:
+            raise RuntimeError("Invalid sandbox seller response") from exc
+        if not isinstance(user,dict):
+            raise RuntimeError("Invalid sandbox seller response")
+        tags=user.get("tags")
+        if str(user.get("id"))!="3753384627" or not isinstance(tags,list) or "test_user" not in tags:
             raise RuntimeError("Verified sandbox seller required")
     req=Request(BASE+path, data=json.dumps(payload).encode() if payload is not None else None,
                 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
