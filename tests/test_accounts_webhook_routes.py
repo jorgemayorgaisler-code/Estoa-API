@@ -1,3 +1,6 @@
+import hashlib
+import hmac
+import time
 import unittest
 from unittest.mock import patch
 from fastapi import FastAPI
@@ -36,3 +39,30 @@ class WebhookRouteTests(unittest.TestCase):
     @patch.dict("os.environ",{"ESTOA_MP_MODE":"sandbox","ESTOA_WEBHOOK_PREVIEW":"true"})
     def test_ambiguous_resource(self):
         self.assertEqual(self.client.post("/payments/webhook?data.id=a&data.id=b").status_code,400)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE": "sandbox", "ESTOA_WEBHOOK_PREVIEW": "true",
+                              "ESTOA_MP_WEBHOOK_SECRET": "sandbox-fixture-only"})
+    @patch("accounts_webhook_inbox.connection")
+    def test_simulator_topic_mismatch_does_not_change_signed_tuple(self, connection):
+        subscription = "e7ddad4aa5054842a3878aafb5fd33ef"
+        request_id = "Simulator-Fixture"
+        ts = str(time.time_ns() // 1_000_000)
+        manifest = f"id:{subscription};request-id:{request_id};ts:{ts};"
+        digest = hmac.new(b"sandbox-fixture-only", manifest.encode(), hashlib.sha256).hexdigest()
+        headers = {"x-request-id": request_id, "x-signature": f"ts={ts},v1={digest}"}
+        body = {"type": "subscription_preapproval", "action": "updated", "data": {"id": subscription}}
+        response = self.client.post(
+            f"/payments/webhook?data.id={subscription}&type=subscription_authorized_payment",
+            json=body, headers=headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        insert = connection.return_value.__enter__.return_value.execute
+        self.assertEqual(insert.call_args.args[1], (request_id, subscription))
+
+        # The body cannot supply or replace a signed URL resource ID.
+        for suffix, status in (("?type=subscription_preapproval", 400),
+                               ("?data.id=7034543574&type=subscription_preapproval", 401)):
+            with self.subTest(status=status):
+                response = self.client.post("/payments/webhook" + suffix, json=body, headers=headers)
+                self.assertEqual(response.status_code, status)
+        self.assertEqual(connection.call_count, 1)
