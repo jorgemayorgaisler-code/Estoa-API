@@ -100,6 +100,22 @@ if os.environ.get("ESTOA_SANDBOX_PAYMENT_PROBE")=="true":
                       "next_payment_date_present":bool(s.get("next_payment_date")),
                       "invoice_debit_date_present":bool(i.get("debit_date")),
                       "invoice_period_fields":[k for k in ("debit_date","date_created","date_last_updated","billing_period","payment") if k in i]}
+            from datetime import datetime
+            def safe_date(value):
+                if not isinstance(value,str) or len(value)>40:
+                    return None
+                try:
+                    dt=datetime.fromisoformat(value.replace("Z","+00:00"))
+                    return dt.isoformat() if dt.tzinfo else None
+                except ValueError:
+                    return None
+            recurring=s.get("auto_recurring") or {}
+            evidence["dates"]={"next_payment":safe_date(s.get("next_payment_date")),
+                               "invoice_debit":safe_date(i.get("debit_date")),
+                               "payment_approved":safe_date(p.get("date_approved")),
+                               "subscription_created":safe_date(s.get("date_created")),
+                               "recurring_start":safe_date(recurring.get("start_date"))}
+            evidence["monthly_terms_match"]=recurring.get("frequency")==1 and recurring.get("frequency_type")=="months" and recurring.get("transaction_amount")==990 and recurring.get("currency_id")=="CLP"
             print("Sandbox payment evidence:",json.dumps(evidence),flush=True)
         except Exception as exc:
             print("Sandbox payment probe failed:",type(exc).__name__,getattr(exc,"code",""),flush=True)
