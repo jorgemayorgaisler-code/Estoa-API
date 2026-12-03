@@ -40,3 +40,17 @@ class PaymentTests(unittest.TestCase):
     def test_return_url_credentials_rejected(self):
         with self.assertRaises(RuntimeError):
             create_pending_subscription("account-test","payer@example.test")
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox","ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_unverified_seller_cannot_create_subscription(self, opener):
+        response=opener.return_value.open.return_value.__enter__.return_value
+        for raw in (b'{"id":3753384627,"tags":[]}', b'{"id":1,"tags":["test_user"]}'):
+            opener.reset_mock()
+            response.read.return_value=raw
+            with self.assertRaises(RuntimeError):
+                provider_request("/preapproval", {"status":"pending"})
+            self.assertEqual(opener.return_value.open.call_count,1)
+            req=opener.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url,"https://api.mercadopago.com/users/me")
+            self.assertEqual(req.get_method(),"GET")
