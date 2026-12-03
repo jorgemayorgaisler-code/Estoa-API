@@ -77,3 +77,9 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 - [Accounts job 143848145060](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342864/job/143848145060) succeeded: 82 tests passed before and after disposable PostgreSQL restore; logs show pg_dump -Fc, createdb, pg_restore --exit-on-error and database_ready assertion. This supersedes the corrective CI pending status above.
 - [Private transport job 143848145290](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342953/job/143848145290) succeeded: both tests passed (insecure origin rejection and no fallback on denial).
 - Task 28 remains open for isolated release database recovery; tasks 25–26 remain open for actual sandbox contract evidence. No new task closure; verified count 22/30. No provider calls or production changes in this evidence update.
+
+## Sandbox seller identity hardening — 2026-12-03
+
+- [Accounts job 143949608380](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47017220786/job/143949608380): logs confirm 83 tests passed before and after disposable PostgreSQL restore, including test_unverified_seller_cannot_create_subscription. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47017220768/job/143949608595) conclusion success.
+- Commit a251fc461b26bc99eda08f85ae62470ee7fe1cdc rejects malformed, oversized and non-object seller responses and requires tags to be a list (not a substring match). Commit cf3be9726d2ce7e3e2f8a65ae348c8747576b75c adds six mocked malformed response cases; CI verification pending. No external provider calls made in this work.
+- Tasks 25–26 remain open for real sandbox evidence; task 28 remains open for release database recovery. Verified count unchanged: 22/30. No production deployment or paid infrastructure.
