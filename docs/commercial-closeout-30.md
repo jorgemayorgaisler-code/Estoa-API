@@ -95,3 +95,9 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 ## Positive contract CI verification — 2026-12-03
 
 - Commit dbc0e96cc1f79d2660c7ab8d896f131ba4470841: [accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47050707747/job/144061626549) logs confirm 85 tests passed before and after disposable PostgreSQL restoration, including test_verified_seller_allows_pending_subscription; pg_restore --exit-on-error and database_ready assertion recorded. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47050707986/job/144061626852) concluded success. Mocked contract verified; actual provider acceptance remains open. Verified count 22/30. No provider calls, charges or production changes.
+
+## Render sandbox connectivity — 2026-12-03
+
+- Attempted read-only SQL against existing sandbox database `dpg-dc7j21m7bikc73ftf160-a` (https://dashboard.render.com/d/dpg-dc7j21m7bikc73ftf160-a), requesting current database, server version, read-only status and public table count. Render rejected the connection before SQL execution: external IP allowlist is empty; hosted connector has no allowlistable IP. No database contents were read or modified.
+- Keep external access blocked. Recovery acceptance should use an authorized internal-network runner, verify sandbox target identity, create a separate disposable restore target, compare schema/migration digests and synthetic account/entitlement integrity, and record redacted results. Never restore over the source or production. This is a proposed procedure, not an executed recovery.
+- Tasks 27–28 remain open; 22/30 verified. No infrastructure purchased, network settings changed, provider calls or production deployment.
