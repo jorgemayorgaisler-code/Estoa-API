@@ -64,3 +64,42 @@ def readiness():
         raise HTTPException(503,"Preview not ready",headers={"Cache-Control":"no-store"})
     from fastapi.responses import JSONResponse
     return JSONResponse({"status":"ready"},headers={"Cache-Control":"no-store"})
+
+
+# Explicitly enabled read-only acceptance probe, restricted to the isolated sandbox.
+if os.environ.get("ESTOA_SANDBOX_PAYMENT_PROBE")=="true":
+    @app.on_event("startup")
+    def sandbox_payment_probe():
+        try:
+            if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not os.environ.get("ESTOA_MP_TEST_ACCESS_TOKEN","").startswith("APP_USR-"):
+                raise RuntimeError("Sandbox required")
+            if urlsplit(os.environ["ESTOA_DATABASE_URL"]).hostname not in ("dpg-dc7j21m7bikc73ftf160-a","dpg-dc7j21m7bikc73ftf160-a.oregon-postgres.render.com"):
+                raise RuntimeError("Sandbox database required")
+            from accounts_store import connection
+            from accounts_payments import fetch_subscription, fetch_authorized_payment, fetch_payment
+            sid="e7ddad4aa5054842a3878aafb5fd33ef"
+            with connection() as conn:
+                row=conn.execute("SELECT s.account_id FROM subscriptions s JOIN accounts a ON a.id=s.account_id WHERE s.provider_id=%s AND a.email=%s",(sid,os.environ["ESTOA_SANDBOX_TEST_EMAIL"].strip().lower())).fetchone()
+            if not row:
+                raise RuntimeError("Local subscription missing")
+            s=fetch_subscription(sid)
+            i=fetch_authorized_payment("7034543574")
+            p=fetch_payment("192899495874")
+            import json
+            evidence={"subscription_status":s.get("status") if s.get("status") in ("authorized","pending","paused","cancelled") else "other",
+                      "account_match":str(s.get("external_reference"))==str(row["account_id"]),
+                      "invoice_subscription_match":str(i.get("preapproval_id"))==sid,
+                      "invoice_payment_match":str((i.get("payment") or {}).get("id"))=="192899495874",
+                      "payment_id_match":str(p.get("id"))=="192899495874",
+                      "approved":p.get("status")=="approved",
+                      "amount_match":p.get("transaction_amount")==990,
+                      "currency_match":p.get("currency_id")=="CLP",
+                      "seller_match":str(p.get("collector_id"))=="3753384627",
+                      "buyer_match":str((p.get("payer") or {}).get("id"))=="3753384629",
+                      "refund_zero":p.get("transaction_amount_refunded")==0,
+                      "next_payment_date_present":bool(s.get("next_payment_date")),
+                      "invoice_debit_date_present":bool(i.get("debit_date")),
+                      "invoice_period_fields":[k for k in ("debit_date","date_created","date_last_updated","billing_period","payment") if k in i]}
+            print("Sandbox payment evidence:",json.dumps(evidence),flush=True)
+        except Exception as exc:
+            print("Sandbox payment probe failed:",type(exc).__name__,getattr(exc,"code",""),flush=True)
