@@ -71,3 +71,9 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 - Commit `9a1985f22a17b754a35b31858f013cefcc2f7862`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315378/job/143790121658) ran 82 tests, with one failure and one error. New authoritative payment evidence test passed. Restore step skipped. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315379) passed.
 - `9242a65e4e6bd3d5cc3889141cd20a966a8469ad` corrects the mocked bounded response reader; `f810be966971232bbd1ee3da6180639c494662ab` restores lowercase data ID canonicalization in the HMAC manifest, consistent with existing signature test and provider guidance at https://www.mercadopago.cl/developers/en/docs/wallet-connect/notifications . Subscription-specific sandbox acceptance still required. No fallback signature acceptance added.
 - Corrective commits are implemented, not yet CI-verified. Historical checklist count remains 22/30; current account CI is not green until rerun succeeds. No task closed, no provider calls or production deployment.
+
+## Corrective CI verification — 2026-12-02
+
+- [Accounts job 143848145060](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342864/job/143848145060) succeeded: 82 tests passed before and after disposable PostgreSQL restore; logs show pg_dump -Fc, createdb, pg_restore --exit-on-error and database_ready assertion. This supersedes the corrective CI pending status above.
+- [Private transport job 143848145290](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342953/job/143848145290) succeeded: both tests passed (insecure origin rejection and no fallback on denial).
+- Task 28 remains open for isolated release database recovery; tasks 25–26 remain open for actual sandbox contract evidence. No new task closure; verified count 22/30. No provider calls or production changes in this evidence update.
