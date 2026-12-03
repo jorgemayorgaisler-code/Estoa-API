@@ -101,3 +101,12 @@ Acceptance matrix for tasks 25–26 (requirements, not test results):
 - Attempted read-only SQL against existing sandbox database `dpg-dc7j21m7bikc73ftf160-a` (https://dashboard.render.com/d/dpg-dc7j21m7bikc73ftf160-a), requesting current database, server version, read-only status and public table count. Render rejected the connection before SQL execution: external IP allowlist is empty; hosted connector has no allowlistable IP. No database contents were read or modified.
 - Keep external access blocked. Recovery acceptance should use an authorized internal-network runner, verify sandbox target identity, create a separate disposable restore target, compare schema/migration digests and synthetic account/entitlement integrity, and record redacted results. Never restore over the source or production. This is a proposed procedure, not an executed recovery.
 - Tasks 27–28 remain open; 22/30 verified. No infrastructure purchased, network settings changed, provider calls or production deployment.
+
+
+## Authoritative sandbox payment probe — 2026-12-03
+
+- Render sandbox deployed opt-in read-only probe commit `c6154a378ff5af022b711aba15a2a11be3abd83d`. Deployment `dep-dc8mlp6tlv9c73dda8j0` became live and startup log at 13:14:12 UTC recorded redacted provider evidence.
+- Actual GETs `/preapproval/{id}`, `/authorized_payments/{id}` and `/v1/payments/{id}` returned: subscription authorized; account external_reference matches linked local subscription; authorized-payment subscription ID and payment ID match; approved payment, CLP 990, correct sandbox seller/buyer, zero refunded amount. Next payment date and invoice debit date fields were present. No new checkout or charge occurred.
+- These are confirmed live sandbox API fields, not mocked CI results. Precise billing period boundaries and renewal/cancellation semantics, durable ledger reconciliation, access activation, webhook HMAC acceptance and refund/chargeback validation still require implementation and acceptance. Do not infer `access_until` from a notification timestamp or automatically unlock stations on this evidence alone.
+- The provider test is read-only and was guarded by sandbox seller credentials, pinned sandbox database hostname and a matched existing subscription. The one-off probe flag should be disabled after evidence capture.
+- Formal checklist still 22/30 under the reconciled acceptance rules; task 25 has positive partial sandbox evidence but remains open. No production changes or paid infrastructure.
