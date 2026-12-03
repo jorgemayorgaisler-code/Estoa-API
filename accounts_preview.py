@@ -119,3 +119,13 @@ if os.environ.get("ESTOA_SANDBOX_PAYMENT_PROBE")=="true":
             print("Sandbox payment evidence:",json.dumps(evidence),flush=True)
         except Exception as exc:
             print("Sandbox payment probe failed:",type(exc).__name__,getattr(exc,"code",""),flush=True)
+
+
+if os.environ.get("ESTOA_SANDBOX_RECONCILE")=="true":
+    @app.on_event("startup")
+    def sandbox_reconcile():
+        try:
+            from accounts_sandbox_reconcile import run
+            run()
+        except Exception as exc:
+            print("Sandbox reconciliation failed:",type(exc).__name__,flush=True)
