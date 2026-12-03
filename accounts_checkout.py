@@ -46,12 +46,7 @@ def start_checkout(account_id, consent):
             if not row:
                 raise RuntimeError("Reservation changed")
         return {"checkout_url":url}
-    except Exception as exc:
-        import logging
-        from urllib.error import HTTPError
-        from urllib.parse import urlparse
-        stage = "provider_request" if "data" not in locals() else "response_validation_or_storage"
-        logging.getLogger(__name__).warning("Checkout diagnostic stage=%s type=%s http_status=%s response_status=%s checkout_host=%s", stage, type(exc).__name__, exc.code if isinstance(exc, HTTPError) else None, data.get("status") if "data" in locals() and data.get("status") in ("pending","authorized","paused","cancelled") else None, urlparse(data.get("init_point","")).hostname if "data" in locals() and isinstance(data.get("init_point"),str) else None)
+    except Exception:
         with connection() as conn:
             conn.execute("UPDATE checkout_reservations SET status='review_required' WHERE account_id=%s AND request_id=%s AND status='reserved'",(account_id,request_id))
         raise

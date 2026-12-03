@@ -1,71 +1,64 @@
 """Internal Mercado Pago client. Not exposed or enabled in production."""
 import json
 import os
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+import re
+from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 LAUNCH_PRICE_CLP = 990
 BASE = "https://api.mercadopago.com"
+SANDBOX_SELLER = "3753384627"
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise HTTPError(req.full_url,code,"Provider redirect rejected",headers,fp)
 
+
+def read_provider_json(opener, request):
+    try:
+        with opener.open(request, timeout=15) as response:
+            raw = response.read(1048577)
+    except HTTPError as exc:
+        exc.close()
+        raise HTTPError(BASE, exc.code, "Provider request failed", None, None) from None
+    if len(raw) > 1048576:
+        raise ValueError("Provider response too large")
+    try:
+        result = json.loads(raw)
+    except (ValueError, UnicodeError):
+        raise ValueError("Invalid provider response") from None
+    if not isinstance(result, dict):
+        raise ValueError("Invalid provider response")
+    return result
+
+
 def provider_request(path, payload=None):
+    parsed = urlsplit(path)
+    allowed = re.fullmatch(r"/(?:users/me|preapproval(?:/[A-Za-z0-9_-]+)?|authorized_payments/[0-9]+|v1/payments/[0-9]+)", parsed.path)
+    search = parsed.path == "/preapproval/search" and payload is None
+    if path != parsed.geturl() or parsed.scheme or parsed.netloc or parsed.fragment or not (allowed or search) or (parsed.query and not search):
+        raise ValueError("Invalid provider endpoint")
+    if payload is not None and path != "/preapproval":
+        raise ValueError("Invalid provider method")
+
     token=os.environ.get("ESTOA_MP_TEST_ACCESS_TOKEN","")
     if os.environ.get("ESTOA_MP_MODE")!="sandbox" or not token.startswith(("TEST-","APP_USR-")):
         raise RuntimeError("Sandbox credentials required")
+    opener = build_opener(ProxyHandler({}), NoRedirect())
     if token.startswith("APP_USR-"):
         identity=Request(BASE+"/users/me", headers={"Authorization":"Bearer "+token})
-        with build_opener(NoRedirect()).open(identity,timeout=15) as response:
-            raw=response.read(1048577)
-        if len(raw)>1048576:
-            raise RuntimeError("Invalid sandbox seller response")
         try:
-            user=json.loads(raw)
-        except (ValueError, UnicodeError) as exc:
-            raise RuntimeError("Invalid sandbox seller response") from exc
-        if not isinstance(user,dict):
-            raise RuntimeError("Invalid sandbox seller response")
+            user = read_provider_json(opener, identity)
+        except ValueError:
+            raise RuntimeError("Invalid sandbox seller response") from None
         tags=user.get("tags")
-        if str(user.get("id"))!="3753384627" or not isinstance(tags,list) or "test_user" not in tags:
+        if str(user.get("id"))!=SANDBOX_SELLER or not isinstance(tags,list) or "test_user" not in tags:
             raise RuntimeError("Verified sandbox seller required")
     req=Request(BASE+path, data=json.dumps(payload).encode() if payload is not None else None,
                 headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
                 method="POST" if payload is not None else "GET")
-    try:
-        response=build_opener(NoRedirect()).open(req,timeout=15)
-    except HTTPError as exc:
-        # Log only recognized validation categories, never raw provider data.
-        try:
-            error=json.loads(exc.read(16384))
-            message=str(error.get("message","")).lower()
-            categories=[word for word in ("payer_email","payer","collector","transaction_amount","minimum","maximum","currency","back_url","auto_recurring","frequency","test","card","status","application","preapproval","invalid","required","country") if word in message]
-            print("Mercado Pago validation:",exc.code,"categories:",categories,flush=True)
-            import re
-            def safe(value):
-                value=str(value)[:1000]
-                value=re.sub(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+", "[email]", value)
-                value=re.sub(r"(?:APP_USR|TEST)-[^\s,;]+", "[credential]", value, flags=re.I)
-                value=re.sub(r"\b\d{6,}\b", "[id]", value)
-                value=re.sub(r"https?://[^\s]+", "[url]", value)
-                return value
-            causes=error.get("cause",[])
-            if not isinstance(causes,list): causes=[causes]
-            print("Mercado Pago support diagnostic:",json.dumps({"message":safe(error.get("message","")),"error":safe(error.get("error","")),"cause":[{k:safe(c[k]) for k in ("code","description","message") if k in c} if isinstance(c,dict) else safe(c) for c in causes[:5]]}),flush=True)
-        except Exception:
-            print("Mercado Pago validation:",exc.code,"unclassified",flush=True)
-        raise
-    with response:
-        raw=response.read(1048577)
-        if len(raw)>1048576:
-            raise ValueError("Provider response too large")
-        result=json.loads(raw)
-        if not isinstance(result,dict):
-            raise ValueError("Invalid provider response")
-        return result
+    return read_provider_json(opener, req)
 
 def create_pending_subscription(account_id, verified_email):
     """Caller must verify eligibility, consent and prevent duplicate creation."""

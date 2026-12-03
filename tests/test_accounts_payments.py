@@ -21,7 +21,7 @@ class PaymentTests(unittest.TestCase):
     @patch.dict("os.environ",{"ESTOA_MP_MODE":"sandbox","ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"})
     @patch("accounts_payments.build_opener")
     def test_response_validation(self, opener):
-        response=opener.return_value.open.return_value
+        response=opener.return_value.open.return_value.__enter__.return_value
         for raw in (b"[]",b"x"*1048577):
             response.read.return_value=raw
             with self.assertRaises(ValueError):
@@ -76,7 +76,7 @@ class PaymentTests(unittest.TestCase):
         from unittest.mock import MagicMock
         identity, subscription = MagicMock(), MagicMock()
         identity.__enter__.return_value.read.return_value = b'{"id":3753384627,"tags":["test_user"]}'
-        subscription.read.return_value = b'{"id":"sandbox-subscription","status":"pending"}'
+        subscription.__enter__.return_value.read.return_value = b'{"id":"sandbox-subscription","status":"pending"}'
         opener.return_value.open.side_effect = [identity, subscription]
         with patch.dict("os.environ", {"ESTOA_MP_BACK_URL":"https://example.test/return"}):
             result = create_pending_subscription("account-test", "payer@example.test")
@@ -92,3 +92,27 @@ class PaymentTests(unittest.TestCase):
         self.assertEqual(payload["auto_recurring"], {"frequency":1,"frequency_type":"months","transaction_amount":990,"currency_id":"CLP"})
         self.assertEqual(payload["status"], "pending")
         self.assertNotIn("card_token_id", payload)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE": "sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN": "TEST-example"})
+    @patch("accounts_payments.build_opener")
+    def test_errors_do_not_retain_provider_response(self, opener):
+        from io import BytesIO
+        from urllib.error import HTTPError
+
+        body = BytesIO(b"private provider diagnostic")
+        opener.return_value.open.side_effect = HTTPError(
+            "https://api.mercadopago.com/v1/payments/12345", 400, "private error", {}, body,
+        )
+        with self.assertRaises(HTTPError) as caught:
+            provider_request("/v1/payments/12345")
+        self.assertEqual(caught.exception.code, 400)
+        self.assertNotIn("private", str(caught.exception))
+        self.assertNotIn("12345", caught.exception.url)
+        self.assertTrue(body.closed)
+
+    @patch("accounts_payments.build_opener")
+    def test_unexpected_endpoint_is_rejected_before_sending_credentials(self, opener):
+        for path in ("//example.test", "/users/me?unexpected=value", "/preapproval/../users", "/users/\nme"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                provider_request(path)
+        opener.assert_not_called()

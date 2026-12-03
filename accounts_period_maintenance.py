@@ -1,5 +1,5 @@
 from accounts_store import connection
-from accounts_verified_periods import _refresh
+from accounts_verified_periods import refresh_locked_access
 
 def reconcile_due_periods(limit=100):
     if type(limit) is not int or not 1<=limit<=500:
@@ -12,5 +12,5 @@ def reconcile_due_periods(limit=100):
              AND p.period_start<=now() AND p.period_end>now()) ELSE NULL END
             ORDER BY s.provider_id LIMIT %s FOR UPDATE OF s SKIP LOCKED""",(limit,)).fetchall()
         for row in rows:
-            _refresh(conn,row["provider_id"])
+            refresh_locked_access(conn,row["provider_id"])
         return len(rows)
