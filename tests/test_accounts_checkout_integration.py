@@ -7,11 +7,13 @@ from accounts_entitlements import activate_trial
 
 @unittest.skipUnless(os.getenv("ESTOA_TEST_DATABASE")=="1","Requires isolated database")
 class CheckoutTests(unittest.TestCase):
-    def test_active_trial_cannot_reserve_checkout_and_expiry_creates_nothing(self):
+    def test_checkout_requires_completed_trial_and_expiry_creates_nothing(self):
         aid = register(f"{uuid.uuid4()}@example.test", "test-password-long")
         try:
             with connection() as conn:
                 conn.execute("UPDATE accounts SET email_verified_at=now() WHERE id=%s", (aid,))
+            with self.assertRaises(PermissionError):
+                reserve_checkout(aid)
             activate_trial(aid)
             with self.assertRaises(PermissionError):
                 reserve_checkout(aid)
@@ -33,6 +35,8 @@ class CheckoutTests(unittest.TestCase):
         try:
             with connection() as conn:
                 conn.execute("UPDATE accounts SET email_verified_at=now() WHERE id=%s",(aid,))
+                conn.execute("""INSERT INTO premium_trials(account_id,activated_at,expires_at)
+                    VALUES (%s,now()-interval '2 months',now()-interval '1 month')""", (aid,))
             reserve_checkout(aid)
             with self.assertRaises(PermissionError):
                 reserve_checkout(aid)

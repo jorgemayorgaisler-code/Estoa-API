@@ -8,7 +8,7 @@ test("register, verify, select a station, trial, expire and opt into checkout", 
   let registered = false;
   let verified = false;
   let loggedIn = false;
-  let status = { plan: "free", station_id: null };
+  let status = { plan: "free", station_id: null, trial_active: false };
   const checkout = "https://www.mercadopago.cl/fixture-checkout";
 
   await page.route(checkout, route => route.fulfill({ body: "Checkout simulado" }));
@@ -56,7 +56,7 @@ test("register, verify, select a station, trial, expire and opt into checkout", 
         return respond({});
       case "/accounts/me/trial":
         expect(body).toBeNull();
-        status = { ...status, plan: "premium", activated_at: new Date().toISOString(),
+        status = { ...status, plan: "premium", trial_active: true, activated_at: new Date().toISOString(),
           expires_at: new Date(Date.now() + 30 * 86400000).toISOString() };
         return respond(status);
       case "/accounts/me/checkout":
@@ -94,14 +94,15 @@ test("register, verify, select a station, trial, expire and opt into checkout", 
   await page.getByLabel("Estación gratuita").selectOption("CUR001");
   await page.getByRole("button", { name: "Confirmar estación permanente" }).click();
   await expect(page.getByText("Estación gratuita permanente: Estación de prueba")).toBeVisible();
+  const buy = page.getByRole("button", { name: "Contratar Premium" });
+  await expect(buy).toHaveCount(0);
   await page.getByRole("button", { name: "Activar mes gratuito" }).click();
   await expect(page.getByText("Plan vigente: Premium")).toBeVisible();
-  const buy = page.getByRole("button", { name: "Contratar Premium" });
   await expect(buy).toHaveCount(0);
   const viewport = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, screen: innerWidth }));
   expect(viewport.width).toBeLessThanOrEqual(viewport.screen);
 
-  status = { ...status, plan: "free", expires_at: new Date(Date.now() - 1000).toISOString() };
+  status = { ...status, plan: "free", trial_active: false, expires_at: new Date(Date.now() - 1000).toISOString() };
   await page.clock.fastForward(60000);
   await expect(page.getByText("Plan vigente: Free")).toBeVisible();
   await expect(buy).toBeDisabled();

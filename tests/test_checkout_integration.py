@@ -11,6 +11,8 @@ class CheckoutTests(unittest.TestCase):
         try:
             with connection() as conn:
                 conn.execute("UPDATE accounts SET email_verified_at=now() WHERE id=%s",(aid,))
+                conn.execute("""INSERT INTO premium_trials(account_id,activated_at,expires_at)
+                    VALUES (%s,now()-interval '2 months',now()-interval '1 month')""", (aid,))
             reserve_checkout(aid)
             with self.assertRaises(PermissionError):
                 reserve_checkout(aid)

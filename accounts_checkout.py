@@ -7,12 +7,12 @@ def reserve_checkout(account_id):
         account=conn.execute("SELECT id,email FROM accounts WHERE id=%s AND email_verified_at IS NOT NULL AND disabled_at IS NULL FOR UPDATE",(account_id,)).fetchone()
         if not account:
             raise PermissionError("Account unavailable")
-        active_trial = conn.execute("""
+        completed_trial = conn.execute("""
             SELECT 1 FROM premium_trials WHERE account_id=%s
-            AND activated_at<=clock_timestamp() AND expires_at>clock_timestamp()
+            AND expires_at<=clock_timestamp()
             """, (account_id,)).fetchone()
-        if active_trial:
-            raise PermissionError("Checkout unavailable during the free trial")
+        if not completed_trial:
+            raise PermissionError("Checkout requires a completed free trial")
         deletion=conn.execute("SELECT id FROM account_deletion_requests WHERE account_id=%s AND status IN ('pending_review','billing_review')",(account_id,)).fetchone()
         if deletion:
             raise PermissionError("Account deletion pending")
