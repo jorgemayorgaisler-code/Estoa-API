@@ -138,3 +138,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Commit `1f90a40d8a455dacf4b1938b7a7da7d8fdf9f79f`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221540/job/145065836225) succeeded. Logs confirm 125 tests passed before and 97 after disposable PostgreSQL restore, including `test_expired_step_up_requires_new_assertion` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221537/job/145065836242) concluded success.
 - Software regression verified; physical authenticator and hosted recovery acceptance remain open. Verified count remains 22/30. No production changes or provider calls in this evidence update.
+
+## MFA challenge replacement regression — 2026-12-04
+
+- Commit `2dfeba4ce7c28f352af3e25e6b0fd980f0beae67` adds `test_replaced_challenge_cannot_authenticate`: superseded challenge rejected, no administrative elevation, failed attempt consumes current challenge, fresh assertion restores access. Implementation only; CI result not yet verified. Physical authenticator acceptance remains open. Verified count 22/30. No provider calls, production deployment or infrastructure changes.
