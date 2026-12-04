@@ -173,3 +173,16 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options, count=2)))
         self.assertEqual(self.summary(self.token), 200)
         self.assertEqual(self.summary(self.other), 403)
+
+
+    def test_replaced_challenge_cannot_authenticate(self):
+        self.enroll()
+        previous = self.mfa.begin(self.token, "verify")
+        current = self.mfa.begin(self.token, "verify")
+        self.assertNotEqual(previous["challenge"], current["challenge"])
+        self.assertFalse(self.mfa.finish(self.token, "verify", self.authenticator.response("get", previous)))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertFalse(self.mfa.finish(self.token, "verify", self.authenticator.response("get", current)))
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
