@@ -132,3 +132,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## CI evidence — b8ffc86
 
 - 2026-12-03: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47185231499/job/144535231929) succeeded; previously inspected logs recorded 124 backend tests and 96 account tests after disposable restore. [SHOA run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47185231452) now confirms all four jobs successful, including aggregate QA, timezone, frontend and read-only production smoke. This is regression evidence, not physical-device, hosted recovery or provider webhook acceptance. Verified count remains 22/30; tasks 21 and 24–30 remain open.
+
+
+## MFA expiry regression CI — 2026-12-04
+
+- Commit `1f90a40d8a455dacf4b1938b7a7da7d8fdf9f79f`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221540/job/145065836225) succeeded. Logs confirm 125 tests passed before and 97 after disposable PostgreSQL restore, including `test_expired_step_up_requires_new_assertion` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221537/job/145065836242) concluded success.
+- Software regression verified; physical authenticator and hosted recovery acceptance remain open. Verified count remains 22/30. No production changes or provider calls in this evidence update.
