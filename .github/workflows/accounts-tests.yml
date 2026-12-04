@@ -1,0 +1,54 @@
+name: Accounts tests
+on:
+  push:
+    branches: [feature/accounts-foundation]
+  pull_request:
+    paths:
+      - 'accounts*.py'
+      - 'migrations/**'
+      - 'tests/test_accounts*.py'
+      - '.github/workflows/accounts-tests.yml'
+      - 'requirements.txt'
+jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: estoa_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U test -d estoa_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ESTOA_DATABASE_URL: postgresql://test:test@localhost:5432/estoa_test
+      ESTOA_TEST_DATABASE: "1"
+      ESTOA_RATE_LIMIT_SECRET: disposable-ci-only-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt httpx
+      - run: python -c 'from accounts_migrate import migrate; print(migrate())'
+        env:
+          ESTOA_MIGRATION_PREVIEW: "true"
+      - run: python -m unittest discover -s tests -v
+      - name: Restore disposable database and rerun account tests
+        env:
+          PGPASSWORD: test
+        run: |
+          set -euo pipefail
+          container="${{ job.services.postgres.id }}"
+          dump="$(mktemp)"
+          trap 'rm -f "$dump"' EXIT
+          docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U test -d estoa_test < tests/restore_fixture.sql
+          docker exec "$container" pg_dump -U test -Fc estoa_test > "$dump"
+          docker exec "$container" createdb -U test estoa_restore
+          docker exec -i "$container" pg_restore -U test --exit-on-error -d estoa_restore < "$dump"
+          export ESTOA_DATABASE_URL=postgresql://test:test@localhost:5432/estoa_restore
+          docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U test -d estoa_restore < tests/restore_verify.sql
+          python -c 'from accounts_readiness import database_ready; assert database_ready()'
+          python -m unittest discover -s tests -p 'test_accounts*.py' -v

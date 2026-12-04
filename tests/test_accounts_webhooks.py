@@ -1,0 +1,32 @@
+import hashlib
+import hmac
+import unittest
+from unittest.mock import patch
+from accounts_webhooks import verify_signature
+
+class WebhookTests(unittest.TestCase):
+    @patch.dict("os.environ",{"ESTOA_MP_WEBHOOK_SECRET":"test-only-secret"})
+    def test_signature(self):
+        ts="1800000000"
+        digest=hmac.new(b"test-only-secret",f"id:abc;request-id:req-1;ts:{ts};".encode(),hashlib.sha256).hexdigest()
+        sig=f"ts={ts},v1={digest}"
+        self.assertTrue(verify_signature("ABC","req-1",sig,now=int(ts)))
+        self.assertFalse(verify_signature("other","req-1",sig,now=int(ts)))
+        self.assertFalse(verify_signature("ABC","req-2",sig,now=int(ts)))
+        self.assertFalse(verify_signature("ABC","req-1",sig,now=int(ts)+301))
+        self.assertFalse(verify_signature("ABC","req-1",sig+",ts="+ts,now=int(ts)))
+        self.assertFalse(verify_signature("ABC","req-1","",now=int(ts)))
+
+    @patch.dict("os.environ", {"ESTOA_MP_WEBHOOK_SECRET": "sandbox-unit-fixture"})
+    def test_millisecond_subscription_manifest(self):
+        data_id = "e7ddad4aa5054842a3878aafb5fd33ef"
+        # Independent fixture generated with Node crypto over the documented manifest.
+        ts = "1796322476929"
+        digest = "010d18bbcbad64049e6dab38b5508276b0488f6430a55fc56fcd6e2513812f05"
+        signature = f"v1 = {digest}, ts = {ts}"
+        now = 1796322476.929
+        self.assertTrue(verify_signature(data_id, "Case-123", signature, now))
+        self.assertFalse(verify_signature(data_id, "case-123", signature, now))
+        self.assertFalse(verify_signature(data_id, "Case-123", signature, now + 301))
+        with patch.dict("os.environ", {"ESTOA_MP_WEBHOOK_SECRET": "another-fixture"}):
+            self.assertFalse(verify_signature(data_id, "Case-123", signature, now))

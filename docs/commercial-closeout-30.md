@@ -1,0 +1,153 @@
+# Commercial closeout — 30 tasks
+
+Status is evidence-based; implemented does not mean deployed.
+1. Check latest account CI — verified at 5dd0ae1.
+2. Check frontend build — verified at 5dd0ae1.
+3. Check private transport CI — verified at 5dd0ae1.
+4. Check current safety audit — verified at 5dd0ae1.
+5. Check SHOA window CI — verified at ee9180d.
+6. Test maintenance disabled gate — verified at 5dd0ae1.
+7. Test maintenance production rejection — verified at 5dd0ae1.
+8. Test sandbox maintenance invocation — verified at 5dd0ae1.
+9. Verify password rotation tests. — verified at 5dd0ae1.
+10. Verify reset token invalidation. — verified at 5dd0ae1.
+11. Test terms missing file. — verified at 5dd0ae1.
+12. Test terms mismatched digest. — verified at 5dd0ae1.
+13. Test terms oversized document. — verified at 5dd0ae1.
+14. Test terms invalid UTF-8. — verified at 5dd0ae1.
+15. Verify terms API response contract. — verified at 5dd0ae1.
+16. Verify deletion API response contract. — verified at 5dd0ae1.
+17. Test rejected deletion resubmission policy — verified at 5cfae28.
+18. Validate admin isolation. — verified at 5dd0ae1.
+19. Validate aggregate metrics with fixtures. — verified at 5dd0ae1.
+20. Select maintained MFA library and review compatibility — verified locally with Python 3.12.16 and `webauthn==3.0.1`.
+21. Implement MFA enrollment and verification — backend verified in isolated PostgreSQL with signed WebAuthn responses from a software authenticator. Physical authenticator and browser acceptance remain open.
+22. Test MFA replay and revocation — verified locally for concurrent assertion consumption, session binding, expiration, origin, user verification, signature counter, logout, credential revocation and revoke/regrant.
+23. Verify commercial frontend with preview flags enabled — verified at ee9180d.
+24. Test mobile account flow.
+25. Verify authoritative payment contract.
+26. Validate sandbox checkout and webhook.
+27. Provision isolated database only with cost approval.
+28. Verify backup and restore.
+29. Approve final legal text and publish exact digest.
+30. Complete release acceptance and obtain launch approval.
+
+No real charges, paid infrastructure or production deployment are authorized by this checklist.
+
+Evidence 2026-11-27: commit 5dd0ae1133627a816414c3e0c653598094f41f6f; accounts run 45998569718 job 140504088968 (75 tests, success); frontend 45998569850, transport 45998569730, safety 45998569812 success. SHOA run 45998569802 in progress. Task 19 covers trial metric deltas; payment metric fixtures still needed before broader dashboard acceptance. No production changes.
+
+Evidence update: accounts run 46000894344 success at 5cfae28; commercial build 46001336688, SHOA 46001336517, accounts 46001336556, safety 46001336592, transport 46001336511 all success at ee9180d. Commercial compilation is not runtime acceptance.
+
+Evidence 2026-11-30: commit a5eeef78101fe4069bb5bf040f0b9f5ceed22a29; accounts run 46431448472 job 141892007972 step 8 succeeded: pg_dump, createdb, pg_restore --exit-on-error, readiness assertion and 76 account tests passed both before and after restore. https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46431448472/job/141892007972 . Task 28: disposable CI recovery verified; isolated release database recovery and retained-data integrity checks remain pending, so task not closed. Frontend 46431448476, safety 46431448462, transport 46431448466, SHOA 46431448409 all successful. Payment tests passed with fixtures; external sandbox and authoritative contract remain pending. No production changes.
+
+## Acceptance evidence 2026-12-01
+
+- Tasks 20–22. Python 3.12.16, PostgreSQL 16.16 and the pinned WebAuthn library ran the account suite with migration 015. The test authenticator generated an EC key and signed assertions. One of two concurrent submissions succeeded. The public admin isolation test passed.
+- Task 24. Both Vite builds passed. Chromium with Playwright iPhone 13 and Pixel 7 profiles passed account submission, login, permanent station selection, trial activation, checkout disabled before consent, logout and viewport width. Preview API responses were synthetic. Physical iOS and Android tests against the isolated API remain open.
+- Task 28. Local `pg_dump -Fc`, `createdb`, `pg_restore --exit-on-error` and the migration digest readiness check passed. A disabled synthetic account and its linked `CUR001` entitlement survived. All 81 account tests passed before and after restore, including the checkout guard during an active trial. The recovery rehearsal for the isolated release database remains open.
+- Sync verification. Render shows both ESTOA services following `main`. `estoa-api` has automatic deploy off. `estoa-web` deploys on commits to `main`. The workflows matching a development branch push run account and private transport tests.
+- GitHub Desktop published `ff7f4a0b33df7716b11e909614e364ea1ff64e9a` to `origin/feature/accounts-foundation`. Local and remote-tracking refs matched after the push.
+- GitHub CI for `ff7f4a0` passed Accounts, frontend build, private transport and safety audit. Accounts applied 15 migrations and passed 81 tests both before and after restore. [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46729810153/job/142937749143), [Frontend build](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46729809873), [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46729810076), [Safety audit](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46729809965).
+- SHOA validation for `ff7f4a0` passed all jobs, including aggregate QA, timezone, frontend and read-only production smoke. [SHOA run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46729810156).
+- Commercial criteria for sign-off. First month free in America/Santiago, no payment method required to activate, and no charge or subscription created on expiry. Once the trial ends, a subscriber must explicitly opt in to ESTOA Premium at CLP 990 per month via Mercado Pago.
+- Open for launch. Verify physical mobile devices and authenticators in the isolated preview. Capture Mercado Pago sandbox checkout, webhook delivery and authoritative invoice, payment and period fields. Restore the release database in isolation. Approve the final legal text and digest before publication. Record the launch decision after these checks.
+
+Verified checklist tasks: 22 of 30 (73.3%). Task 21 is partially verified (backend/software authenticator), not closed until physical authenticator and browser acceptance. Open tasks: 21 and 24–30. Release acceptance is pending. Reconciled 2026-12-02 from the existing task-level evidence; no new test execution or acceptance claimed.
+
+## Payment contract research — 2026-12-02
+
+Official Chile reference reviewed: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/overview ; creation schema: https://www.mercadopago.cl/developers/en/reference/online-payments/subscriptions/create-preapproval/post ; subscription notifications: https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks .
+
+Acceptance matrix for tasks 25–26 (requirements, not test results):
+- Trial activation and expiry must not call the provider. Only explicit post-trial consent permits POST /preapproval, with CLP 990 monthly and an account-bound external_reference.
+- Reconcile subscription identity via GET /preapproval/{id}; authorization alone is not proof of a settled installment.
+- For subscription_authorized_payment, retrieve GET /authorized_payments/{id}; reconcile the linked subscription and payment using GET /v1/payments/{id}. A processed invoice alone is insufficient: declined installments can also be processed. Require confirmed approved payment, matching currency, amount and account linkage before granting paid access.
+- Authenticate webhook signature and request identity; retrieve authoritative provider data instead of trusting notification body. Exercise duplicate, reordered, invalid-signature and mismatched-account events without extending access twice.
+- Capture redacted sandbox responses for invoice/payment linkage and actual billing-period fields; do not infer paid-through date from notification arrival or subscription authorization. Verify seller and buyer are distinct test identities. Never store credentials or card data in evidence.
+- Sources reviewed only; code mapping, live sandbox response schema, period semantics and end-to-end acceptance remain open. No provider calls, charges or production changes. Verified count remains 22/30.
+
+## CI regression and corrective changes — 2026-12-02
+
+- Commit `9a1985f22a17b754a35b31858f013cefcc2f7862`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315378/job/143790121658) ran 82 tests, with one failure and one error. New authoritative payment evidence test passed. Restore step skipped. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46972315379) passed.
+- `9242a65e4e6bd3d5cc3889141cd20a966a8469ad` corrects the mocked bounded response reader; `f810be966971232bbd1ee3da6180639c494662ab` restores lowercase data ID canonicalization in the HMAC manifest, consistent with existing signature test and provider guidance at https://www.mercadopago.cl/developers/en/docs/wallet-connect/notifications . Subscription-specific sandbox acceptance still required. No fallback signature acceptance added.
+- Corrective commits are implemented, not yet CI-verified. Historical checklist count remains 22/30; current account CI is not green until rerun succeeds. No task closed, no provider calls or production deployment.
+
+## Corrective CI verification — 2026-12-02
+
+- [Accounts job 143848145060](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342864/job/143848145060) succeeded: 82 tests passed before and after disposable PostgreSQL restore; logs show pg_dump -Fc, createdb, pg_restore --exit-on-error and database_ready assertion. This supersedes the corrective CI pending status above.
+- [Private transport job 143848145290](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/46988342953/job/143848145290) succeeded: both tests passed (insecure origin rejection and no fallback on denial).
+- Task 28 remains open for isolated release database recovery; tasks 25–26 remain open for actual sandbox contract evidence. No new task closure; verified count 22/30. No provider calls or production changes in this evidence update.
+
+## Sandbox seller identity hardening — 2026-12-03
+
+- [Accounts job 143949608380](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47017220786/job/143949608380): logs confirm 83 tests passed before and after disposable PostgreSQL restore, including test_unverified_seller_cannot_create_subscription. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47017220768/job/143949608595) conclusion success.
+- Commit a251fc461b26bc99eda08f85ae62470ee7fe1cdc rejects malformed, oversized and non-object seller responses and requires tags to be a list (not a substring match). Commit cf3be9726d2ce7e3e2f8a65ae348c8747576b75c adds six mocked malformed response cases; CI verification pending. No external provider calls made in this work.
+- Tasks 25–26 remain open for real sandbox evidence; task 28 remains open for release database recovery. Verified count unchanged: 22/30. No production deployment or paid infrastructure.
+
+## Seller hardening CI verification — 2026-12-03
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47036813912/job/144014974795) and [private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47036813928/job/144014974582) completed successfully for commit 4f393a1ce72ba125cac96bb8c41ad9ff99029c49. Accounts logs report 84 tests passing. This verifies the mocked seller hardening, not the external sandbox contract. Tasks 25–26 and 28 remain open; verified count 22/30. No provider calls or production changes.
+
+## Positive sandbox seller contract — 2026-12-03
+
+- Commit dbc0e96cc1f79d2660c7ab8d896f131ba4470841 adds a mocked positive-path test: verified test seller identity precedes POST /preapproval, account reference is preserved, monthly CLP 990 and pending status are required, and no card token is supplied. CI execution not yet verified. No provider calls, charges or production changes. Tasks 25–26 remain open; verified count 22/30.
+
+## Positive contract CI verification — 2026-12-03
+
+- Commit dbc0e96cc1f79d2660c7ab8d896f131ba4470841: [accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47050707747/job/144061626549) logs confirm 85 tests passed before and after disposable PostgreSQL restoration, including test_verified_seller_allows_pending_subscription; pg_restore --exit-on-error and database_ready assertion recorded. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47050707986/job/144061626852) concluded success. Mocked contract verified; actual provider acceptance remains open. Verified count 22/30. No provider calls, charges or production changes.
+
+## Render sandbox connectivity — 2026-12-03
+
+- Attempted read-only SQL against existing sandbox database `dpg-dc7j21m7bikc73ftf160-a` (https://dashboard.render.com/d/dpg-dc7j21m7bikc73ftf160-a), requesting current database, server version, read-only status and public table count. Render rejected the connection before SQL execution: external IP allowlist is empty; hosted connector has no allowlistable IP. No database contents were read or modified.
+- Keep external access blocked. Recovery acceptance should use an authorized internal-network runner, verify sandbox target identity, create a separate disposable restore target, compare schema/migration digests and synthetic account/entitlement integrity, and record redacted results. Never restore over the source or production. This is a proposed procedure, not an executed recovery.
+- Tasks 27–28 remain open; 22/30 verified. No infrastructure purchased, network settings changed, provider calls or production deployment.
+
+
+## Authoritative sandbox payment probe — 2026-12-03
+
+- Render sandbox deployed opt-in read-only probe commit `c6154a378ff5af022b711aba15a2a11be3abd83d`. Deployment `dep-dc8mlp6tlv9c73dda8j0` became live and startup log at 13:14:12 UTC recorded redacted provider evidence.
+- Actual GETs `/preapproval/{id}`, `/authorized_payments/{id}` and `/v1/payments/{id}` returned: subscription authorized; account external_reference matches linked local subscription; authorized-payment subscription ID and payment ID match; approved payment, CLP 990, correct sandbox seller/buyer, zero refunded amount. Next payment date and invoice debit date fields were present. No new checkout or charge occurred.
+- These are confirmed live sandbox API fields, not mocked CI results. Precise billing period boundaries and renewal/cancellation semantics, durable ledger reconciliation, access activation, webhook HMAC acceptance and refund/chargeback validation still require implementation and acceptance. Do not infer `access_until` from a notification timestamp or automatically unlock stations on this evidence alone.
+- The provider test is read-only and was guarded by sandbox seller credentials, pinned sandbox database hostname and a matched existing subscription. The one-off probe flag should be disabled after evidence capture.
+- Formal checklist still 22/30 under the reconciled acceptance rules; task 25 has positive partial sandbox evidence but remains open. No production changes or paid infrastructure.
+
+## Implementation and local acceptance — 2026-12-03
+
+- The initial sandbox invoice debit and next scheduled debit observed on 3 December were `2026-12-02T11:06:02-04:00` and `2027-01-02T11:06:02-04:00`. The local reconciliation uses these boundaries only for the observed subscription, invoice and payment. Other linked sandbox payments can be recorded without granting a paid period. Current approval, matching test identities and CLP 990 monthly terms are required. A cancellation clears paid access, and a refund or chargeback remains revoked on replay. Rejected invoices and repeated signed deliveries were exercised against local PostgreSQL with simulated provider responses. Real webhook delivery, renewal periods and provider-side cancellation/refund acceptance remain open.
+- The checkout API and commercial preview require completion of the free month before a customer can explicitly consent to CLP 990 monthly. Six checkout tests passed after this guard was added. The Playwright iPhone 13 and Pixel 7 Chromium profiles both passed registration, email verification, login, permanent station selection, trial activation, simulated expiry, explicit checkout and logout with intercepted API and checkout requests. Physical iOS and Android acceptance remains open.
+- PostgreSQL 16.16 applied all 16 migrations. A custom-format dump of a synthetic-only database restored into a new empty local database using `pg_restore --exit-on-error --single-transaction`. Migration digest readiness and the retained account, station, admin grant, subscription, invoice and refunded payment checks passed. The [Render sandbox recovery procedure](render-sandbox-recovery.md) requires an authorized runner with private-network access to the sandbox and an isolated restore target.
+- Local backend verification recorded 121 passing tests with the final checkout guard. The 22-test safety audit, two frontend builds, two private transport tests, two emulated browser tests and both static frontend contract checks passed. WebAuthn enrollment, authentication, revocation and operator-assisted recovery passed using a software authenticator. Browser and physical authenticator acceptance remain open.
+- Starting revision `12222c3` had successful [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47119969943) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47119969972) runs.
+- Published code revision `1709678` passed [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47139622861/job/144371198333) with 121 backend tests and 93 account tests after the disposable restore. [Frontend](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47139622864/job/144371199824) passed both builds and both Chromium mobile profiles. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47139622834) and the [current safety audit](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47139640131) passed.
+
+Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remain open. The evidence above covers local implementation and tests, plus the previously recorded read-only sandbox contract evidence.
+
+## Live sandbox evidence review — 2026-12-03
+
+- The Render deployment of revision `12222c3` finished at 13:51:59 UTC. Its startup log at 13:51:58 UTC recorded `paid_active=true` with verified expiry `2027-01-02T15:06:02+00:00`. The two earlier provider probe entries recorded approved payment evidence, including the linked invoice debit and next scheduled debit. This verifies activation for the first observed sandbox payment on that revision. The newest reconciliation code and migration 016 were exercised in GitHub Actions and await acceptance on the hosted sandbox. [Render sandbox deployment](https://dashboard.render.com/web/srv-dc7j1hmtlv9c738h5k0g/deploys/dep-dc8n7a7f3r2c73fdvfig).
+- The Render request-log query returned zero entries for `/payments/webhook` in the queried log window. Provider delivery and retry acceptance remain open. The latest API deployment on Render uses `12222c3`; the sandbox API follows `feature/accounts-foundation` with automatic deployments disabled.
+- Direct HTTPS checks on the hosted sandbox returned 200 from `GET /ready`, 401 from `GET /accounts/me` without a session and 401 `Invalid signature` for a synthetic unsigned `POST /payments/webhook?data.id=0`. This verifies the live rejection path. The first `GET /health` attempt timed out.
+- A read-only query to the sandbox database was rejected before execution because its external IP allowlist is empty. The existing API is on a Free web service, which does not provide shell or SSH access. The recovery rehearsal still requires a private runner with authorized access or an authorized logical archive suitable for a disposable restore. [Render sandbox database](https://dashboard.render.com/d/dpg-dc7j21m7bikc73ftf160-a) · [Render shell compatibility](https://render.com/docs/ssh#compatible-service-types).
+
+## CI evidence — b8ffc86
+
+- 2026-12-03: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47185231499/job/144535231929) succeeded; previously inspected logs recorded 124 backend tests and 96 account tests after disposable restore. [SHOA run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47185231452) now confirms all four jobs successful, including aggregate QA, timezone, frontend and read-only production smoke. This is regression evidence, not physical-device, hosted recovery or provider webhook acceptance. Verified count remains 22/30; tasks 21 and 24–30 remain open.
+
+
+## MFA expiry regression CI — 2026-12-04
+
+- Commit `1f90a40d8a455dacf4b1938b7a7da7d8fdf9f79f`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221540/job/145065836225) succeeded. Logs confirm 125 tests passed before and 97 after disposable PostgreSQL restore, including `test_expired_step_up_requires_new_assertion` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47340221537/job/145065836242) concluded success.
+- Software regression verified; physical authenticator and hosted recovery acceptance remain open. Verified count remains 22/30. No production changes or provider calls in this evidence update.
+
+## MFA challenge replacement regression — 2026-12-04
+
+- Commit `2dfeba4ce7c28f352af3e25e6b0fd980f0beae67` adds `test_replaced_challenge_cannot_authenticate`: superseded challenge rejected, no administrative elevation, failed attempt consumes current challenge, fresh assertion restores access. Implementation only; CI result not yet verified. Physical authenticator acceptance remains open. Verified count 22/30. No provider calls, production deployment or infrastructure changes.
+
+## CI dependency regression — 2026-12-04
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47421332738/job/145350339039) ran 126 tests with 40 errors. Logs show FastAPI telemetry `get_logger()` signature TypeError; OpenTelemetry API changed from 1.45.3 in the last passing job to 1.46.0, while FastAPI and Starlette versions remained unchanged. Private transport run 47421332763 succeeded.
+- Commit `2f3c970700ceecb0aa1dbdf958709cb7279a315d` temporarily pins opentelemetry-api to the last passing version 1.45.3. Corrective CI not yet verified; do not claim the new MFA test or restoration passed. Revisit pin when upstream compatibility is established. Verified historical count 22/30; no production changes or provider calls.
+
+## Corrective dependency CI verification — 2026-12-04
+
+- Commit `2f3c970700ceecb0aa1dbdf958709cb7279a315d`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47429141196/job/145377528785) succeeded. Raw logs confirm installation of opentelemetry-api==1.45.3, 126 tests passed before and 98 after disposable PostgreSQL restore, including `test_replaced_challenge_cannot_authenticate` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47429140921/job/145377528315) concluded success. This supersedes the pending corrective CI status for that revision. Physical authenticator, hosted recovery and external provider acceptance remain open. Verified count 22/30; no production changes or provider calls in this evidence update.
