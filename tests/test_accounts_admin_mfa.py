@@ -159,3 +159,17 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         options = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_expired_step_up_requires_new_assertion(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options)))
+        self.assertEqual(self.summary(self.token), 200)
+        with connection() as conn:
+            conn.execute("UPDATE admin_mfa_sessions SET expires_at=now()-interval '1 second' WHERE token_hash=%s",
+                         (self.digest,))
+        self.assertEqual(self.summary(self.token), 403)
+        options = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options, count=2)))
+        self.assertEqual(self.summary(self.token), 200)
+        self.assertEqual(self.summary(self.other), 403)
