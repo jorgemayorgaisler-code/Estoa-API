@@ -142,3 +142,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA challenge replacement regression — 2026-12-04
 
 - Commit `2dfeba4ce7c28f352af3e25e6b0fd980f0beae67` adds `test_replaced_challenge_cannot_authenticate`: superseded challenge rejected, no administrative elevation, failed attempt consumes current challenge, fresh assertion restores access. Implementation only; CI result not yet verified. Physical authenticator acceptance remains open. Verified count 22/30. No provider calls, production deployment or infrastructure changes.
+
+## CI dependency regression — 2026-12-04
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47421332738/job/145350339039) ran 126 tests with 40 errors. Logs show FastAPI telemetry `get_logger()` signature TypeError; OpenTelemetry API changed from 1.45.3 in the last passing job to 1.46.0, while FastAPI and Starlette versions remained unchanged. Private transport run 47421332763 succeeded.
+- Commit `2f3c970700ceecb0aa1dbdf958709cb7279a315d` temporarily pins opentelemetry-api to the last passing version 1.45.3. Corrective CI not yet verified; do not claim the new MFA test or restoration passed. Revisit pin when upstream compatibility is established. Verified historical count 22/30; no production changes or provider calls.
