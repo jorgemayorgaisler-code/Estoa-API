@@ -186,3 +186,15 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_wrong_private_key_cannot_elevate_session(self):
+        self.enroll()
+        impostor = Authenticator()
+        impostor.id = self.authenticator.id
+        options = self.mfa.begin(self.token, "verify")
+        self.assertFalse(self.mfa.finish(self.token, "verify", impostor.response("get", options)))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertFalse(self.mfa.finish(self.token, "verify", self.authenticator.response("get", options)))
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
