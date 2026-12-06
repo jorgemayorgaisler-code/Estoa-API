@@ -151,3 +151,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## Corrective dependency CI verification — 2026-12-04
 
 - Commit `2f3c970700ceecb0aa1dbdf958709cb7279a315d`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47429141196/job/145377528785) succeeded. Raw logs confirm installation of opentelemetry-api==1.45.3, 126 tests passed before and 98 after disposable PostgreSQL restore, including `test_replaced_challenge_cannot_authenticate` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47429140921/job/145377528315) concluded success. This supersedes the pending corrective CI status for that revision. Physical authenticator, hosted recovery and external provider acceptance remain open. Verified count 22/30; no production changes or provider calls in this evidence update.
+
+
+## MFA wrong-key regression CI — 2026-12-05
+
+- Commit `4ab3dac07f40d9808d579025eef7b524bcbb8ff3`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47583211871/job/145872197037) succeeded. Raw logs confirm 127 tests passed before and 99 after disposable PostgreSQL restore, including `test_wrong_private_key_cannot_elevate_session` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47583211861/job/145872196932) concluded success. Physical authenticator, hosted recovery and external provider acceptance remain open. Verified count 22/30. No production changes or provider calls in this evidence update.
