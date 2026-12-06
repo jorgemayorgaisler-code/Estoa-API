@@ -198,3 +198,14 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_revocation_between_challenge_and_assertion_denies_access(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        revoke_credential(self.account_id)
+        self.assertFalse(self.mfa.finish(self.token, "verify", response))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        with self.assertRaises(PermissionError):
+            self.mfa.begin(self.token, "verify")
