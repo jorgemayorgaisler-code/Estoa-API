@@ -156,3 +156,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA wrong-key regression CI — 2026-12-05
 
 - Commit `4ab3dac07f40d9808d579025eef7b524bcbb8ff3`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47583211871/job/145872197037) succeeded. Raw logs confirm 127 tests passed before and 99 after disposable PostgreSQL restore, including `test_wrong_private_key_cannot_elevate_session` in both passes. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47583211861/job/145872196932) concluded success. Physical authenticator, hosted recovery and external provider acceptance remain open. Verified count 22/30. No production changes or provider calls in this evidence update.
+
+## MFA revocation regression CI — 2026-12-06
+
+- Revision `3d7720ec7aa18d1460e5c6224d02cdda77ee6866`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47623411569/job/145999371250) completed successfully; decoded logs confirm 128 tests passed before and 100 after disposable PostgreSQL restore, with `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47623411519/job/145999371397) concluded success.
+- This is automated regression evidence, not physical authenticator acceptance or hosted database recovery. Verified count remains 22/30; tasks 21 and 24–30 remain open. No production changes or provider charges in this evidence update.
