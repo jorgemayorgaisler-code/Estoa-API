@@ -219,3 +219,15 @@ class AdminMFAIntegrationTests(unittest.TestCase):
             self.mfa.finish(self.token, "verify", response)
         self.assertEqual(self.summary(self.token), 401)
         self.assertEqual(self.summary(self.other), 403)
+
+    def test_expired_session_between_challenge_and_assertion_denies_access(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        with connection() as conn:
+            conn.execute("UPDATE account_sessions SET expires_at=now()-interval '1 second' WHERE token_hash=%s",
+                         (self.digest,))
+        with self.assertRaises(PermissionError):
+            self.mfa.finish(self.token, "verify", response)
+        self.assertEqual(self.summary(self.token), 401)
+        self.assertEqual(self.summary(self.other), 403)
