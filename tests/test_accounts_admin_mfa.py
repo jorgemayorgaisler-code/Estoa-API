@@ -209,3 +209,13 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         self.assertEqual(self.summary(self.other), 403)
         with self.assertRaises(PermissionError):
             self.mfa.begin(self.token, "verify")
+
+    def test_logout_between_challenge_and_assertion_denies_access(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        logout(self.token)
+        with self.assertRaises(PermissionError):
+            self.mfa.finish(self.token, "verify", response)
+        self.assertEqual(self.summary(self.token), 401)
+        self.assertEqual(self.summary(self.other), 403)
