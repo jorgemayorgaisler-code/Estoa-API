@@ -161,3 +161,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `3d7720ec7aa18d1460e5c6224d02cdda77ee6866`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47623411569/job/145999371250) completed successfully; decoded logs confirm 128 tests passed before and 100 after disposable PostgreSQL restore, with `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/47623411519/job/145999371397) concluded success.
 - This is automated regression evidence, not physical authenticator acceptance or hosted database recovery. Verified count remains 22/30; tasks 21 and 24–30 remain open. No production changes or provider charges in this evidence update.
+
+## MFA logout during pending assertion — 2026-12-08
+
+- Commit `fe3e05eeb972f18ea639fd4b19c93eb10deb4b1d` adds `test_logout_between_challenge_and_assertion_denies_access`: a signed assertion prepared before logout must be rejected after session revocation; neither session gains administrative access. Test implementation only; CI not yet verified. Tasks 21 and 24–30 remain open; verified count 22/30. No provider calls, production deployment or infrastructure changes.
