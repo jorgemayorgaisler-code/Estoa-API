@@ -225,7 +225,7 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         options = self.mfa.begin(self.token, "verify")
         response = self.authenticator.response("get", options)
         with connection() as conn:
-            conn.execute("UPDATE account_sessions SET expires_at=now()-interval '1 second' WHERE token_hash=%s",
+            conn.execute("UPDATE account_sessions SET created_at=now()-interval '1 day', expires_at=now()-interval '1 second' WHERE token_hash=%s",
                          (self.digest,))
         with self.assertRaises(PermissionError):
             self.mfa.finish(self.token, "verify", response)
