@@ -173,3 +173,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA session expiry corrective CI — 2026-12-09
 
 - Revision `a05a837d25198c362484fbde40075252b2c317ab`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/48394004282/job/148625272291) succeeded. Decoded logs confirm 130 tests passed before and 102 after disposable PostgreSQL restore, including `test_expired_session_between_challenge_and_assertion_denies_access` in both passes and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/48394004377/job/148625272374) concluded success. Corrective CI verified; physical authenticator and hosted recovery acceptance remain open. Verified count remains 22/30; tasks 21 and 24–30 remain open. No provider calls, production deployment or infrastructure changes in this evidence update.
+
+## MFA enrollment expiry regression — 2026-12-10
+
+- Commit `44f5262ef7525c2c71023dce42d7644ba45c1c97` adds `test_expired_enrollment_authorization_rejects_signed_registration`: reject a signed registration after operator authorization expires, deny administrative access, then require fresh authorization and assertion. Test implementation only; CI not yet verified. Tasks 21 and 24–30 remain open; verified count 22/30. No provider calls, production deployment or infrastructure changes.
