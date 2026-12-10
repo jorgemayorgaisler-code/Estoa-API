@@ -177,3 +177,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA enrollment expiry regression — 2026-12-10
 
 - Commit `44f5262ef7525c2c71023dce42d7644ba45c1c97` adds `test_expired_enrollment_authorization_rejects_signed_registration`: reject a signed registration after operator authorization expires, deny administrative access, then require fresh authorization and assertion. Test implementation only; CI not yet verified. Tasks 21 and 24–30 remain open; verified count 22/30. No provider calls, production deployment or infrastructure changes.
+
+## MFA enrollment expiry CI — 2026-12-10
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/48636311448/job/149473507158): decoded logs confirm the signed registration expiry regression passed before and after disposable PostgreSQL restoration.  [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/48636311338) succeeded. Physical authenticator and hosted recovery remain open; verified count 22/30. No provider calls or production changes.
