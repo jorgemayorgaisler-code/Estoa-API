@@ -231,3 +231,23 @@ class AdminMFAIntegrationTests(unittest.TestCase):
             self.mfa.finish(self.token, "verify", response)
         self.assertEqual(self.summary(self.token), 401)
         self.assertEqual(self.summary(self.other), 403)
+
+    def test_expired_enrollment_authorization_rejects_signed_registration(self):
+        with connection() as conn:
+            conn.execute("INSERT INTO admin_mfa_enrollment VALUES (%s,%s,now()+interval '10 minutes')",
+                         (self.account_id, self.digest))
+        options = self.mfa.begin(self.token, "enroll")
+        response = self.authenticator.response("create", options)
+        with connection() as conn:
+            conn.execute("UPDATE admin_mfa_enrollment SET expires_at=now()-interval '1 second' WHERE account_id=%s",
+                         (self.account_id,))
+        self.assertFalse(self.mfa.finish(self.token, "enroll", response))
+        self.assertEqual(self.summary(self.token), 403)
+        with self.assertRaises(PermissionError):
+            self.mfa.begin(self.token, "verify")
+        with connection() as conn:
+            conn.execute("DELETE FROM admin_mfa_enrollment WHERE account_id=%s", (self.account_id,))
+        self.enroll()
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
