@@ -185,3 +185,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA registration origin regression — 2026-12-13
 
 - Commit `7334d782021769b2f752949192bfc737b4f99d9a` adds `test_enrollment_wrong_origin_rejects_registration`: reject registration from an unexpected origin, deny administrative access, then require fresh enrollment and assertion; other session remains unauthorized. Implementation only; CI not yet verified. Verified count remains 22/30; tasks 21 and 24–30 remain open. No provider calls, production deployment or infrastructure changes.
+
+## MFA registration origin CI — 2026-12-13
+
+- Revision `7334d782021769b2f752949192bfc737b4f99d9a`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49075059258/job/150957041590) succeeded. Decoded logs confirm 132 tests passed before and 104 after disposable PostgreSQL restoration, including `test_enrollment_wrong_origin_rejects_registration` in both passes and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49075059170/job/150957041527) concluded success. This supersedes the pending CI status above, not physical authenticator or hosted recovery acceptance. Verified count remains 22/30. No provider calls or production changes in this evidence update.
