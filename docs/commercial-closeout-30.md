@@ -193,3 +193,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA enrollment user verification — 2026-12-13
 
 - Commit `b01be8fa564b432d656fc3f01adda7fef4ca2be9` adds `test_enrollment_without_user_verification_rejected`: reject registration without UV, deny elevation, require fresh enrollment and assertion. Implementation only; CI pending. Verified count 22/30; no provider calls or production changes.
+
+## MFA enrollment user verification CI — 2026-12-13
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49090853880/job/151006787528): decoded logs record 133 tests before and 105 after disposable restore, including `test_enrollment_without_user_verification_rejected` passing in both runs. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49090853842/job/151006787113) succeeded. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls or production changes.
