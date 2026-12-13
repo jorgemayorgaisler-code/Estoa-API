@@ -251,3 +251,21 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_enrollment_wrong_origin_rejects_registration(self):
+        with connection() as conn:
+            conn.execute("INSERT INTO admin_mfa_enrollment VALUES (%s,%s,now()+interval '10 minutes')",
+                         (self.account_id, self.digest))
+        options = self.mfa.begin(self.token, "enroll")
+        response = self.authenticator.response("create", options, origin="https://other.example.test")
+        self.assertFalse(self.mfa.finish(self.token, "enroll", response))
+        self.assertEqual(self.summary(self.token), 403)
+        with self.assertRaises(PermissionError):
+            self.mfa.begin(self.token, "verify")
+        with connection() as conn:
+            conn.execute("DELETE FROM admin_mfa_enrollment WHERE account_id=%s", (self.account_id,))
+        self.enroll()
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
+        self.assertEqual(self.summary(self.other), 403)
