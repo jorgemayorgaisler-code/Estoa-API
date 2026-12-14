@@ -36,6 +36,18 @@ class WebhookRouteTests(unittest.TestCase):
             with self.subTest(headers=headers):
                 self.assertEqual(self.client.post("/payments/webhook?data.id=abc", headers=headers).status_code, 401)
         receive.assert_not_called()
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE": "sandbox", "ESTOA_WEBHOOK_PREVIEW": "true",
+                              "RENDER_SERVICE_ID": "srv-dc7j1hmtlv9c738h5k0g"})
+    def test_diagnostic_logs_header_counts_and_preserves_http_401(self):
+        expiry = str(int(time.time()) + 600)
+        with patch.dict("os.environ", {"ESTOA_MP_WEBHOOK_DIAGNOSTIC_UNTIL": expiry}), self.assertLogs(
+            "accounts_webhooks", "INFO"
+        ) as captured:
+            response = self.client.post("/payments/webhook?data.id=private-probe", headers={"x-request-id": "private-header"})
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("data_id_count=1 request_id_count=1 signature_count=0", captured.output[0])
+        self.assertNotIn("private-", captured.output[0])
     @patch.dict("os.environ",{"ESTOA_MP_MODE":"sandbox","ESTOA_WEBHOOK_PREVIEW":"true"})
     def test_ambiguous_resource(self):
         self.assertEqual(self.client.post("/payments/webhook?data.id=a&data.id=b").status_code,400)

@@ -1,5 +1,18 @@
 # Mercado Pago notification contract
 
+## Temporary hosted sandbox diagnostic — 2026-12-14
+
+Render recorded `HMAC mismatch` and HTTP 401 at 12:39:39 UTC (09:39:39 in Santiago). The active API deploy `dep-dc8n7a7f3r2c73fdvfig` still points to `12222c3`. The live rejection confirms a nonempty runtime secret and structurally valid signed input within the freshness window. The historical log cannot establish key equality or recover the original signed headers.
+
+### Prepare the sandbox rollout
+
+1. Target only Render service `srv-dc7j1hmtlv9c738h5k0g` (`estoa-api-sandbox`). Record the deployed revision and confirm the candidate's database schema requirements against sandbox. In particular, newer revisions expect migration 016 for readiness. If the schema is behind, stop before deploying that revision. Review the start command and keep the one-off sandbox reconcile, trial expiry and payment probe flags off for the diagnostic rollout.
+2. Deploy a reviewed revision containing this diagnostic only after the sandbox preflight passes. Leave the existing signing secret in place for the comparison. Set `ESTOA_MP_WEBHOOK_DIAGNOSTIC_UNTIL` to a ten-digit Unix timestamp in **seconds**, 15–30 minutes ahead of the planned request. Enable against the existing sandbox webhook only. The code requires the exact Render service ID, sandbox mode, the webhook preview flag and a deadline within 1,800 seconds. It expires automatically. Keep debug request or header dumps disabled.
+3. Confirm the live revision and `GET /ready`. Send one simulator notification for the existing sandbox resource and correlate its time and HTTP response with `Sandbox webhook diagnostic`. This is a notification test, with no checkout or new payment. Fields describe header/query multiplicity, format, lowercasing, timestamp units and freshness, whether the secret is set and whether it has outer whitespace, and the match outcome. They omit the manifest, identifiers, timestamps from the request, raw headers, signatures and secret-derived fingerprints.
+4. If there is another HMAC mismatch with well-formed input, compare the provider-side delivery inputs and effective Render secret privately. Presence and whitespace checks cannot prove key equality. Never trim or substitute secret bytes to make an invalid request pass. Remove the diagnostic setting after collecting the result. Keep invalid signatures at HTTP 401 and confirm that the diagnostic stops logging once expired.
+
+The signed manifest remains `id:<lowercase query data.id>;request-id:<original x-request-id>;ts:<original ts>;`. Neither the event topic nor fields in the JSON body participate. Timestamp conversion applies only to the freshness check. [Mercado Pago HMAC manifest](https://www.mercadopago.com.ar/developers/en/docs/checkout-api-orders/optional-notifications) · [Mercado Pago Data ID normalization](https://www.mercadopago.cl/developers/en/docs/wallet-connect/notifications) · [Render service identity](https://render.com/docs/environment-variables#render_service_id).
+
 ## Sandbox simulator diagnostics — 2026-12-03
 
 Render recorded `HMAC mismatch` at 18:25:58, 18:27:56 and 18:28:08 UTC. This branch of the deployed validator requires a configured secret, valid query ID and request ID, a parseable signature and a timestamp within the allowed window. It only runs after calculating HMAC-SHA256 over the canonical manifest. The logs do not establish which application signed the delivery or whether its signing key matches the sandbox setting.
