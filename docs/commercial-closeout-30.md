@@ -197,3 +197,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA enrollment user verification CI — 2026-12-13
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49090853880/job/151006787528): decoded logs record 133 tests before and 105 after disposable restore, including `test_enrollment_without_user_verification_rejected` passing in both runs. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49090853842/job/151006787113) succeeded. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls or production changes.
+
+## CI evidence and MFA cross-ceremony regression — 2026-12-14
+
+- Revision `c82d315a2151efe4a470bb4a73d60cf795ba3876`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49290530560/job/151656494355) succeeded; decoded logs show 135 tests before and 107 after disposable restore, with database_ready() assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49290530647/job/151656494827) concluded success.
+- Commit `336569bc528a17fcd9fcc2b4718fb88a45c3afec` adds `test_enrollment_response_cannot_be_used_for_verification`: reject registration replay as an assertion, require fresh authentication, and deny elevation of the other session. Implementation only; CI pending. No task closed; verified count 22/30. No provider calls, production deployment or infrastructure changes.
