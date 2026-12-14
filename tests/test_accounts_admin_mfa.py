@@ -288,3 +288,18 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
         self.assertEqual(self.summary(self.other), 403)
+
+    def test_enrollment_response_cannot_be_used_for_verification(self):
+        with connection() as conn:
+            conn.execute("INSERT INTO admin_mfa_enrollment VALUES (%s,%s,now()+interval '10 minutes')",
+                         (self.account_id, self.digest))
+        options = self.mfa.begin(self.token, "enroll")
+        registration = self.authenticator.response("create", options)
+        self.assertTrue(self.mfa.finish(self.token, "enroll", registration))
+        self.mfa.begin(self.token, "verify")
+        self.assertFalse(self.mfa.finish(self.token, "verify", registration))
+        self.assertEqual(self.summary(self.token), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
+        self.assertEqual(self.summary(self.other), 403)
