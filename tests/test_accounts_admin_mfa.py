@@ -303,3 +303,17 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
         self.assertEqual(self.summary(self.other), 403)
+
+    def test_assertion_with_unknown_credential_id_cannot_elevate(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        unknown_id = encode(uuid.uuid4().bytes)
+        response["id"] = unknown_id
+        response["rawId"] = unknown_id
+        self.assertFalse(self.mfa.finish(self.token, "verify", response))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
