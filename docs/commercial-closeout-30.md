@@ -206,3 +206,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA cross-ceremony regression CI — 2026-12-14
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49356355508/job/151891124495): decoded logs confirm 136 tests passed before and 108 after disposable PostgreSQL restore, including `test_enrollment_response_cannot_be_used_for_verification` in both passes. Restore command uses `pg_restore --exit-on-error` and readiness assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49356355939/job/151891125617) concluded success. This supersedes the pending CI status above; physical authenticator and hosted recovery remain open. Verified count 22/30. No provider calls, production deployment or infrastructure changes.
+
+## MFA unknown credential regression CI — 2026-12-15
+
+- Revision `7f6b87212372c3ecfce8e4f80b234ccdd5225f11`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49468452744/job/152282561862) succeeded. Decoded logs confirm 137 tests passed before and 109 after disposable restore, including `test_assertion_with_unknown_credential_id_cannot_elevate` in both passes and `database_ready()` assertion. [Private transport run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49468452739) concluded success. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls or production changes in this evidence update.
