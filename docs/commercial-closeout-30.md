@@ -210,3 +210,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA unknown credential regression CI — 2026-12-15
 
 - Revision `7f6b87212372c3ecfce8e4f80b234ccdd5225f11`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49468452744/job/152282561862) succeeded. Decoded logs confirm 137 tests passed before and 109 after disposable restore, including `test_assertion_with_unknown_credential_id_cannot_elevate` in both passes and `database_ready()` assertion. [Private transport run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49468452739) concluded success. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls or production changes in this evidence update.
+
+## Hosted sandbox and CI recheck — 2026-12-15
+
+- [Accounts job 152309624488](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49476609628/job/152309624488): decoded logs record 137 tests passing in 22.210s and 109 tests passing in 5.962s after restore. These are existing CI results, not a new run.
+- Render inventory confirms the existing PostgreSQL 16 sandbox is available, Free, with expiration 2026-12-31T20:41:42Z and empty external IP allowlist. A fresh read-only SQL attempt was rejected before execution. The connector now advertises fixed egress addresses, but opening external access would not establish private-network acceptance; no networking changes made. The API sandbox remains Free, follows feature/accounts-foundation, and automatic deployment is disabled.
+- Render log query for /payments/webhook from 2026-12-08T00:00:00Z through 2026-12-15T15:07:00Z returned zero entries and hasMore=false. This is not proof of provider delivery or absence outside the queried window.
+- Tasks 21 and 24–30 remain open; verified count 22/30. No provider calls, charges, infrastructure purchases or production changes. Sandbox expiry is a time-sensitive recovery risk; no renewal authorized.
