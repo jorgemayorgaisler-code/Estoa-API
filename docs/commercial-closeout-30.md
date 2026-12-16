@@ -223,3 +223,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `646fb6c2d56f4f0e1d193630e2736fbd0ed77f42` adds a tampered assertion signature regression. [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137978/job/153802730269) failed during container initialization: Docker Hub token endpoint returned HTTP 429 on three attempts to pull postgres:16. Checkout, migrations, tests and restore were skipped. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137967) succeeded. Failed jobs rerun requested successfully; outcome pending.
 - Fresh read-only Render SQL attempt rejected before execution because external IP allowlist is empty. No network settings changed. Verified count remains 22/30; tasks 21 and 24–30 open. No production deployment, provider charges or infrastructure purchases.
+
+
+## MFA tampered signature corrective CI — 2026-12-16
+
+- Rerun of revision `646fb6c2d56f4f0e1d193630e2736fbd0ed77f42`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137978/job/153845395710) succeeded. Raw logs confirm 138 tests passed in 28.600s and 110 after disposable PostgreSQL restore in 5.998s, including `test_tampered_signed_assertion_cannot_elevate` in both passes, `pg_restore --exit-on-error` and `database_ready()` assertion. The previous registry HTTP 429 no longer blocks this run. Accounts and Private transport workflows for evidence revision `afcf296a781b2770bf59ae3866a06f7bcc4ea66f` also concluded success.
+- Render sandbox webhook request log query for 2026-12-16T22:07:00Z through 23:07:00Z returned zero entries, hasMore=false. Authentic delivery remains unverified. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls, charges, network changes or deployments in this evidence update.
