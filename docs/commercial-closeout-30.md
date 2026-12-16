@@ -217,3 +217,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Render inventory confirms the existing PostgreSQL 16 sandbox is available, Free, with expiration 2026-12-31T20:41:42Z and empty external IP allowlist. A fresh read-only SQL attempt was rejected before execution. The connector now advertises fixed egress addresses, but opening external access would not establish private-network acceptance; no networking changes made. The API sandbox remains Free, follows feature/accounts-foundation, and automatic deployment is disabled.
 - Render log query for /payments/webhook from 2026-12-08T00:00:00Z through 2026-12-15T15:07:00Z returned zero entries and hasMore=false. This is not proof of provider delivery or absence outside the queried window.
 - Tasks 21 and 24–30 remain open; verified count 22/30. No provider calls, charges, infrastructure purchases or production changes. Sandbox expiry is a time-sensitive recovery risk; no renewal authorized.
+
+
+## MFA tampered signature and CI infrastructure failure — 2026-12-16
+
+- Revision `646fb6c2d56f4f0e1d193630e2736fbd0ed77f42` adds a tampered assertion signature regression. [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137978/job/153802730269) failed during container initialization: Docker Hub token endpoint returned HTTP 429 on three attempts to pull postgres:16. Checkout, migrations, tests and restore were skipped. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137967) succeeded. Failed jobs rerun requested successfully; outcome pending.
+- Fresh read-only Render SQL attempt rejected before execution because external IP allowlist is empty. No network settings changed. Verified count remains 22/30; tasks 21 and 24–30 open. No production deployment, provider charges or infrastructure purchases.
