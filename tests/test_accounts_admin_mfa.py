@@ -317,3 +317,15 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_tampered_signed_assertion_cannot_elevate(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        response["response"]["signature"] = encode(bytes(64))
+        self.assertFalse(self.mfa.finish(self.token, "verify", response))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
