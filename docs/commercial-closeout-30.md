@@ -229,3 +229,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Rerun of revision `646fb6c2d56f4f0e1d193630e2736fbd0ed77f42`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/49905137978/job/153845395710) succeeded. Raw logs confirm 138 tests passed in 28.600s and 110 after disposable PostgreSQL restore in 5.998s, including `test_tampered_signed_assertion_cannot_elevate` in both passes, `pg_restore --exit-on-error` and `database_ready()` assertion. The previous registry HTTP 429 no longer blocks this run. Accounts and Private transport workflows for evidence revision `afcf296a781b2770bf59ae3866a06f7bcc4ea66f` also concluded success.
 - Render sandbox webhook request log query for 2026-12-16T22:07:00Z through 23:07:00Z returned zero entries, hasMore=false. Authentic delivery remains unverified. Physical authenticator and hosted recovery acceptance remain open; verified count 22/30. No provider calls, charges, network changes or deployments in this evidence update.
+
+## MFA relying-party binding regression — 2026-12-17
+
+- Commit `2ec2253a17c7686bcc82d6b62f8a43bfdc9f0eb4` adds `test_assertion_with_wrong_rp_hash_cannot_elevate`: valid cryptographic signature with incorrect RP ID hash must be rejected; neither session gains elevation; a fresh valid assertion succeeds. Implementation only; CI pending.
+- Render sandbox PostgreSQL inventory confirms available PostgreSQL 16, empty external IP allowlist and expiry 2026-12-31T20:41:42Z. Sandbox API log query 2026-12-17T18:07:00Z–19:07:00Z returned zero entries, hasMore=false. No authentic webhook or hosted restore acceptance claimed.
+- Verified count remains 22/30; tasks 21 and 24–30 open. No provider calls, charges, infrastructure purchases, network changes or production deployment.
