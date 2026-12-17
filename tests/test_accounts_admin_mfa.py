@@ -329,3 +329,19 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_assertion_with_wrong_rp_hash_cannot_elevate(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        client = base64.urlsafe_b64decode(response["response"]["clientDataJSON"] + "===")
+        auth_data = hashlib.sha256(b"other.example.test").digest() + bytes([5]) + (1).to_bytes(4, "big")
+        response["response"]["authenticatorData"] = encode(auth_data)
+        response["response"]["signature"] = encode(self.authenticator.key.sign(
+            auth_data + hashlib.sha256(client).digest(), ec.ECDSA(SHA256())))
+        self.assertFalse(self.mfa.finish(self.token, "verify", response))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
