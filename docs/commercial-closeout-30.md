@@ -252,3 +252,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50206839982/job/154841295285) succeeded; decoded logs confirm 140 tests before and 112 after disposable PostgreSQL restoration, including `test_assertion_counter_regression_requires_fresh_valid_counter` in both passes and the database readiness assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50206839934/job/154841295189) succeeded (2 passed, 0 failed).
 - Render inventory confirms PostgreSQL 16 available, free, empty external allowlist, expiry 2026-12-31T20:41:42Z. Sandbox API logs 2026-12-18T02:07:00Z–03:07:00Z returned zero entries, hasMore=false.
 - Verified count remains 22/30. Physical authenticator, hosted recovery and authentic webhook acceptance remain open. No provider calls, charges, network changes or production deployment in this evidence update.
+
+## MFA user presence regression — 2026-12-18
+
+- Commit `1516e627ba25298075e47c92fdd6ba16c1317610` adds `test_assertion_without_user_presence_cannot_elevate`: a correctly signed assertion with UV but without UP must be rejected; both sessions remain unauthorized and a fresh valid assertion succeeds. Implementation only; CI acceptance pending.
+- Render inventory confirms PostgreSQL 16 available, free, empty external allowlist, expiry 2026-12-31T20:41:42Z. Sandbox API logs 2026-12-18T21:07:00Z–22:07:00Z returned zero entries, hasMore=false.
+- Verified count remains 22/30. No provider calls, charges, network changes or production deployment. Physical authenticator and hosted recovery remain open.
