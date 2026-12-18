@@ -345,3 +345,19 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_assertion_counter_regression_requires_fresh_valid_counter(self):
+        self.enroll()
+        first = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", first, count=5)))
+        # Expire elevation without changing the credential's stored counter.
+        with connection() as conn:
+            conn.execute("UPDATE admin_mfa_sessions SET expires_at=now()-interval '1 second' WHERE token_hash=%s",
+                         (self.digest,))
+        stale = self.mfa.begin(self.token, "verify")
+        self.assertFalse(self.mfa.finish(self.token, "verify", self.authenticator.response("get", stale, count=4)))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh, count=6)))
+        self.assertEqual(self.summary(self.token), 200)
