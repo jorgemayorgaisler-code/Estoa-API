@@ -258,3 +258,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Commit `1516e627ba25298075e47c92fdd6ba16c1317610` adds `test_assertion_without_user_presence_cannot_elevate`: a correctly signed assertion with UV but without UP must be rejected; both sessions remain unauthorized and a fresh valid assertion succeeds. Implementation only; CI acceptance pending.
 - Render inventory confirms PostgreSQL 16 available, free, empty external allowlist, expiry 2026-12-31T20:41:42Z. Sandbox API logs 2026-12-18T21:07:00Z–22:07:00Z returned zero entries, hasMore=false.
 - Verified count remains 22/30. No provider calls, charges, network changes or production deployment. Physical authenticator and hosted recovery remain open.
+
+## MFA user presence CI — 2026-12-18
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50398540027/job/155494673064) succeeded for revision `3aa5d934780dbd6c73b4cdb2a8a7dcc33da08cf7`: decoded logs confirm 141 tests before and 113 after disposable restoration, including `test_assertion_without_user_presence_cannot_elevate` in both passes and database readiness assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50398540126/job/155494673541) succeeded. Both jobs warn about Node 20 actions; migration to Node 24 actions remains pending.
+- Render inventory confirms PostgreSQL 16 available, free, external allowlist empty, expiry 2026-12-31T20:41:42Z. Sandbox logs 2026-12-18T22:07:00Z–23:07:00Z returned zero entries, hasMore=false. Verified count remains 22/30; physical authenticator, hosted recovery and authentic webhook acceptance remain open. No provider calls, charges, network changes or production deployment.
