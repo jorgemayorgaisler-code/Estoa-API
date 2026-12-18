@@ -361,3 +361,20 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh, count=6)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_assertion_without_user_presence_cannot_elevate(self):
+        self.enroll()
+        options = self.mfa.begin(self.token, "verify")
+        response = self.authenticator.response("get", options)
+        client = base64.urlsafe_b64decode(response["response"]["clientDataJSON"] + "===")
+        # Valid signature and UV flag, but no user presence flag.
+        auth_data = RP_HASH + bytes([4]) + (1).to_bytes(4, "big")
+        response["response"]["authenticatorData"] = encode(auth_data)
+        response["response"]["signature"] = encode(self.authenticator.key.sign(
+            auth_data + hashlib.sha256(client).digest(), ec.ECDSA(SHA256())))
+        self.assertFalse(self.mfa.finish(self.token, "verify", response))
+        self.assertEqual(self.summary(self.token), 403)
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
+        self.assertEqual(self.summary(self.token), 200)
