@@ -240,3 +240,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50134338758/job/154589721717): decoded logs record 139 tests before and 111 after disposable PostgreSQL restore, including `test_assertion_with_wrong_rp_hash_cannot_elevate` passing in both runs. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50134338810/job/154589721381): both transport tests passed. This supersedes the pending CI status above, not physical authenticator or hosted recovery acceptance.
 - Render inventory rechecked: PostgreSQL 16 available, free, external allowlist empty, expiry 2026-12-31T20:41:42Z. Verified count remains 22/30; tasks 21 and 24–30 open. No provider calls, charges, network changes or production deployment.
+
+## MFA signature counter regression — 2026-12-17
+
+- Commit `9178efe452526b599e087e9685dd5f03289accb1` adds a regression for a decreasing nonzero WebAuthn signature counter after step-up expiry, requiring denial and a fresh increasing counter. Implementation only; CI not yet verified.
+- Render inventory confirms available PostgreSQL 16, empty external allowlist, expiry 2026-12-31T20:41:42Z. Sandbox API logs 2026-12-18T01:07:00Z–02:07:00Z returned zero entries, hasMore=false. No hosted recovery or authentic webhook acceptance claimed.
+- Verified count remains 22/30; no provider calls, charges, network changes or production deployment.
