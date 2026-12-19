@@ -263,3 +263,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50398540027/job/155494673064) succeeded for revision `3aa5d934780dbd6c73b4cdb2a8a7dcc33da08cf7`: decoded logs confirm 141 tests before and 113 after disposable restoration, including `test_assertion_without_user_presence_cannot_elevate` in both passes and database readiness assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50398540126/job/155494673541) succeeded. Both jobs warn about Node 20 actions; migration to Node 24 actions remains pending.
 - Render inventory confirms PostgreSQL 16 available, free, external allowlist empty, expiry 2026-12-31T20:41:42Z. Sandbox logs 2026-12-18T22:07:00Z–23:07:00Z returned zero entries, hasMore=false. Verified count remains 22/30; physical authenticator, hosted recovery and authentic webhook acceptance remain open. No provider calls, charges, network changes or production deployment.
+
+## CI runtime maintenance — 2026-12-18
+
+- Accounts run 50407608446, job 155525677573, succeeded with 141 tests before and 113 after disposable restore; private transport run 50407608576 succeeded. Raw accounts logs confirmed Node 20 deprecation warning. https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50407608446/job/155525677573
+- Commit `09ca3c83afd277f29120558d30c96c791b3b784a` updates accounts workflow checkout to v6 and setup-python to v6 (Node 24); no application or deployment changes. New CI acceptance pending. Other workflows not updated in this change.
+- Render sandbox database available, external allowlist empty, expiry 2026-12-31T20:41:42Z; sandbox API logs empty in 2026-12-18T23:07Z to 2026-12-19T00:07Z. Hosted recovery remains open. Verified count 22/30; no new task closure, provider calls or production changes.
