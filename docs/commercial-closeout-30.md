@@ -330,3 +330,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `416d16cb4761ed3465b0a2bcf1f23484e1ef9689`: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50617226589) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50617226647) completed successfully (workflow metadata; individual test logs not inspected).
 - Render PostgreSQL logs at 12:07 UTC confirm authenticated TLS 1.3 connection and disconnection after 3.097 seconds, not backup or restore. Official Render documentation https://render.com/docs/postgresql-backups confirms free instances require manual pg_dump for logical backup; https://render.com/docs/free confirms expiration makes the database inaccessible. Existing recorded deadline 2026-12-31T20:41:42Z. No network changes, provider calls or production deployment. Verified count remains 22/30.
+
+## Provider response boundary regression — 2026-12-20 10:07 CLST
+
+- Revision 58ae92f22034e0f0009e61944b44ee19b279b5d6: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50623012229) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50623012258) concluded success (workflow metadata).
+- Commit 2d2be973cca550c8d84e8fa436267f22978a4632 adds mocked exact response size boundary, oversized response, invalid encoding and non-object JSON checks. Implementation only; CI pending.
+- Latest five PostgreSQL logs show authenticated TLS 1.3 connection and disconnection after 3.101 seconds at 13:07 UTC; not recovery evidence. Log query has additional pages. Subscription webhook reference reviewed: https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks . Verified count remains 22/30. No provider calls, charges, network changes or production deployment.
