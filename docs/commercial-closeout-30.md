@@ -290,3 +290,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50563133676/job/156017992296) concluded success, including full unittest discovery and disposable database restore/account rerun steps. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50563133655/job/156017992264) concluded success. Job metadata verified; individual test output and counts not independently inspected in this run.
 - Render PostgreSQL logs at 2026-12-20T02:07:00Z confirm authenticated TLS 1.3 connection, not hosted backup or restore. Verified count remains 22/30; tasks 21 and 24–30 remain open. No provider calls, charges, network changes or production deployment.
+
+## Pending subscription contract regression — 2026-12-20
+
+- Commit `dca58e206bb4f30b612eca9c4c770e74bd205b93` adds two mocked payment tests: pending checkout excludes card token, account money, associated plan and provider-managed trial; invalid sandbox buyer override must not call the provider. Reference: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/create-preapproval/post . Implementation only; CI pending. No task closed; verified count 22/30. No provider calls, charges or production changes.
