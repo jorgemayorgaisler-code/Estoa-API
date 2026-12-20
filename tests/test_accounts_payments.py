@@ -185,3 +185,15 @@ class PaymentTests(unittest.TestCase):
                 req = opener.return_value.open.call_args.args[0]
                 self.assertEqual(req.full_url, "https://api.mercadopago.com/users/me")
                 self.assertEqual(req.get_method(), "GET")
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_response_size_boundary_and_invalid_encoding(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{}' + b' ' * (1048576 - 2)
+        self.assertEqual(provider_request("/v1/payments/123"), {})
+        response.read.assert_called_with(1048577)
+        for raw in (b'{}' + b' ' * (1048577 - 2), b'\xff', b'null', b'123'):
+            with self.subTest(size=len(raw)), self.assertRaises(ValueError):
+                response.read.return_value = raw
+                provider_request("/v1/payments/123")
