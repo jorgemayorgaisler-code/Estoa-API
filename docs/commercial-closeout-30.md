@@ -308,3 +308,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision `37907059c947ac04389111126279e632e379c682`: [Accounts run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50594713543) and [Private transport run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50594713534) completed successfully (workflow metadata; individual test logs not inspected).
 - PostgreSQL sandbox logs at 08:07 UTC show authenticated TLS 1.3 connection and orderly disconnection, not backup or restore evidence.
 - Official subscription notification reference https://www.mercadopago.cl/developers/es/docs/subscriptions/subscription-notifications confirms routing to the application that created the resource and authoritative GET reconciliation. Authentic delivery remains open. Verified count 22/30; no provider calls or production changes.
+
+## Authoritative resource GET regression — 2026-12-20
+
+- Commit `9508d83f6c9570d17da9ccbf95ce1f05ef0a1ffb` adds mocked GET and path-injection rejection checks for subscription, authorized installment and payment resource helpers. Implementation only; CI pending.
+- Revision `c815fbd01b2473ccf955eb942ab3dba8ee383ef5`: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50600009593) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50600009610) concluded success (workflow metadata).
+- Render PostgreSQL logs at 09:07 UTC confirm authenticated TLS 1.3 session, not hosted restore. Official webhook reference reviewed: https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks . Verified count remains 22/30; no provider calls, charges, network changes or production deployment.
