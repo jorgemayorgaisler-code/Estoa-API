@@ -136,3 +136,13 @@ class PaymentTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             create_pending_subscription("account-test", "payer@example.test")
         request.assert_not_called()
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_mutating_authoritative_read_endpoints_is_rejected(self, opener):
+        for path in ("/users/me", "/preapproval/subscription-test",
+                     "/authorized_payments/123", "/v1/payments/123",
+                     "/preapproval/search"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                provider_request(path, {"status":"authorized"})
+        opener.assert_not_called()
