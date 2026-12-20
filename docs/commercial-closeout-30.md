@@ -319,3 +319,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `234bb6800390bc00300594683f0c521a5b45a060`: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50605658518) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50605658525) completed successfully (workflow metadata; individual logs not inspected).
 - PostgreSQL sandbox logs at 10:07 UTC confirm authenticated TLS 1.3 session, not hosted recovery. Subscription-specific notification reference https://www.mercadopago.cl/developers/es/docs/subscriptions/subscription-notifications confirms test notifications route to the test seller application and authoritative resource reads are required. No authentic delivery established. Verified count remains 22/30; no provider calls, charges, network changes or production deployment.
+
+## 2026-12-20 08:07 CLST — authoritative read seller gate
+
+- Accounts run [50611412563](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50611412563) and private transport run [50611412477](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50611412477) completed successfully for 258384492dd36ab800f1634f6916236f238476bb; individual logs not inspected.
+- Commit 89327ca0989b7cc2d134bc85017492f3ce7a0c8c adds three mocked cases ensuring APP_USR authoritative reads stop at seller identity verification for a wrong test seller. CI not yet verified.
+- Render logs at 11:07 UTC confirm authenticated TLS 1.3 connection only, not recovery. No provider calls, production changes or network changes. Verified count remains 22/30.
