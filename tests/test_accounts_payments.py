@@ -169,3 +169,19 @@ class PaymentTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     helper("../users/me")
                 opener.assert_not_called()
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_authoritative_reads_require_verified_app_usr_seller(self, opener):
+        from accounts_payments import fetch_subscription, fetch_authorized_payment, fetch_payment
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"id":1,"tags":["test_user"]}'
+        for helper, identifier in ((fetch_subscription, "sub-test"), (fetch_authorized_payment, 123), (fetch_payment, 456)):
+            with self.subTest(helper=helper.__name__):
+                opener.reset_mock()
+                with self.assertRaises(RuntimeError):
+                    helper(identifier)
+                self.assertEqual(opener.return_value.open.call_count, 1)
+                req = opener.return_value.open.call_args.args[0]
+                self.assertEqual(req.full_url, "https://api.mercadopago.com/users/me")
+                self.assertEqual(req.get_method(), "GET")
