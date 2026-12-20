@@ -325,3 +325,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Accounts run [50611412563](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50611412563) and private transport run [50611412477](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50611412477) completed successfully for 258384492dd36ab800f1634f6916236f238476bb; individual logs not inspected.
 - Commit 89327ca0989b7cc2d134bc85017492f3ce7a0c8c adds three mocked cases ensuring APP_USR authoritative reads stop at seller identity verification for a wrong test seller. CI not yet verified.
 - Render logs at 11:07 UTC confirm authenticated TLS 1.3 connection only, not recovery. No provider calls, production changes or network changes. Verified count remains 22/30.
+
+## Seller gate CI and recovery deadline — 2026-12-20 09:07 CLST
+
+- Revision `416d16cb4761ed3465b0a2bcf1f23484e1ef9689`: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50617226589) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50617226647) completed successfully (workflow metadata; individual test logs not inspected).
+- Render PostgreSQL logs at 12:07 UTC confirm authenticated TLS 1.3 connection and disconnection after 3.097 seconds, not backup or restore. Official Render documentation https://render.com/docs/postgresql-backups confirms free instances require manual pg_dump for logical backup; https://render.com/docs/free confirms expiration makes the database inaccessible. Existing recorded deadline 2026-12-31T20:41:42Z. No network changes, provider calls or production deployment. Verified count remains 22/30.
