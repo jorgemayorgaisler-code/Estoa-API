@@ -285,3 +285,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## MFA equal-counter cross-session regression — 2026-12-19
 
 - Commit `7bb79a725e193e9feefcad10b466ece24162f2dc` adds `test_assertion_equal_nonzero_counter_cannot_elevate_other_session`: reject an equal nonzero counter in a second session and require a fresh increasing counter. Reference: https://www.w3.org/TR/webauthn-3/ section 6.1.1. Implementation only; CI acceptance pending. Verified count remains 22/30. No production deployment, provider calls or infrastructure changes.
+
+## MFA equal-counter cross-session CI — 2026-12-19
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50563133676/job/156017992296) concluded success, including full unittest discovery and disposable database restore/account rerun steps. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50563133655/job/156017992264) concluded success. Job metadata verified; individual test output and counts not independently inspected in this run.
+- Render PostgreSQL logs at 2026-12-20T02:07:00Z confirm authenticated TLS 1.3 connection, not hosted backup or restore. Verified count remains 22/30; tasks 21 and 24–30 remain open. No provider calls, charges, network changes or production deployment.
