@@ -298,3 +298,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## Pending subscription contract CI — 2026-12-20
 
 - Revision `2ec00e0067324ad6cc9264efe568a380596a722c`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50579116123/job/156068061986) succeeded. Raw logs confirm 144 tests before and 116 after disposable database restore, including `test_invalid_sandbox_buyer_override_never_calls_provider` and `test_pending_contract_has_no_payment_method_or_provider_trial` in both passes; database readiness assertion recorded. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50579116192/job/156068062112) reports 2 passed, 0 failed. Mocked contract verified, not external provider acceptance. Verified count remains 22/30; tasks 21 and 24–30 open. No provider calls, charges or production changes in this evidence update.
+
+## Provider read-only endpoint regression — 2026-12-20
+
+- Commit `f58e8635beabcbb098f7f72cd29cbc67e22d39de` adds a mocked regression rejecting mutation requests to seller identity, subscription detail/search, authorized installment and payment endpoints before opening a connection. Implementation only; CI pending. Prior revision ecad3f4 Accounts run 50584275023 and Private transport run 50584275022 both concluded success (run metadata). Verified count remains 22/30. No provider calls or production changes.
