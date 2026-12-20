@@ -294,3 +294,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## Pending subscription contract regression — 2026-12-20
 
 - Commit `dca58e206bb4f30b612eca9c4c770e74bd205b93` adds two mocked payment tests: pending checkout excludes card token, account money, associated plan and provider-managed trial; invalid sandbox buyer override must not call the provider. Reference: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/create-preapproval/post . Implementation only; CI pending. No task closed; verified count 22/30. No provider calls, charges or production changes.
+
+## Pending subscription contract CI — 2026-12-20
+
+- Revision `2ec00e0067324ad6cc9264efe568a380596a722c`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50579116123/job/156068061986) succeeded. Raw logs confirm 144 tests before and 116 after disposable database restore, including `test_invalid_sandbox_buyer_override_never_calls_provider` and `test_pending_contract_has_no_payment_method_or_provider_trial` in both passes; database readiness assertion recorded. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50579116192/job/156068062112) reports 2 passed, 0 failed. Mocked contract verified, not external provider acceptance. Verified count remains 22/30; tasks 21 and 24–30 open. No provider calls, charges or production changes in this evidence update.
