@@ -116,3 +116,23 @@ class PaymentTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 provider_request(path)
         opener.assert_not_called()
+
+    @patch("accounts_payments.provider_request")
+    @patch.dict("os.environ", {"ESTOA_MP_BACK_URL":"https://example.test/return"}, clear=True)
+    def test_pending_contract_has_no_payment_method_or_provider_trial(self, request):
+        create_pending_subscription("account-test", "payer@example.test")
+        path, payload = request.call_args.args
+        self.assertEqual(path, "/preapproval")
+        self.assertEqual(payload["payer_email"], "payer@example.test")
+        self.assertEqual(payload["back_url"], "https://example.test/return")
+        self.assertEqual(payload["status"], "pending")
+        for field in ("card_token_id", "account_money", "preapproval_plan_id"):
+            self.assertNotIn(field, payload)
+        self.assertNotIn("free_trial", payload["auto_recurring"])
+
+    @patch("accounts_payments.provider_request")
+    @patch.dict("os.environ", {"ESTOA_MP_BACK_URL":"https://example.test/return", "ESTOA_SANDBOX_BUYER_EMAIL":"buyer@example.test", "ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    def test_invalid_sandbox_buyer_override_never_calls_provider(self, request):
+        with self.assertRaises(RuntimeError):
+            create_pending_subscription("account-test", "payer@example.test")
+        request.assert_not_called()
