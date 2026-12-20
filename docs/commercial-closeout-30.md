@@ -281,3 +281,7 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `41018492becfb820221747a07123882d6047d293`: [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50423078484/job/155577881950) succeeded with checkout v6 and setup-node v6; raw logs show 2 passed, 0 failed. [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50423078415/job/155577881416) succeeded with 141 tests before and 113 after disposable restore, pg_restore --exit-on-error and database_ready assertion. This verifies the previous workflow maintenance, not hosted recovery or physical acceptance.
 - Render inventory confirms available free PostgreSQL 16, empty external allowlist, expiry 2026-12-31T20:41:42Z. Sandbox logs 2026-12-19T01:07Z–02:07Z returned zero entries, hasMore=false. Verified count remains 22/30; no provider calls, charges, network changes or production deployment.
+
+## MFA equal-counter cross-session regression — 2026-12-19
+
+- Commit `7bb79a725e193e9feefcad10b466ece24162f2dc` adds `test_assertion_equal_nonzero_counter_cannot_elevate_other_session`: reject an equal nonzero counter in a second session and require a fresh increasing counter. Reference: https://www.w3.org/TR/webauthn-3/ section 6.1.1. Implementation only; CI acceptance pending. Verified count remains 22/30. No production deployment, provider calls or infrastructure changes.
