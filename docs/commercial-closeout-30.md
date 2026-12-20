@@ -336,3 +336,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision 58ae92f22034e0f0009e61944b44ee19b279b5d6: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50623012229) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50623012258) concluded success (workflow metadata).
 - Commit 2d2be973cca550c8d84e8fa436267f22978a4632 adds mocked exact response size boundary, oversized response, invalid encoding and non-object JSON checks. Implementation only; CI pending.
 - Latest five PostgreSQL logs show authenticated TLS 1.3 connection and disconnection after 3.101 seconds at 13:07 UTC; not recovery evidence. Log query has additional pages. Subscription webhook reference reviewed: https://www.mercadopago.cl/developers/es/docs/subscriptions/additional-content/your-integrations/notifications/webhooks . Verified count remains 22/30. No provider calls, charges, network changes or production deployment.
+
+## Response boundary CI and recovery access — 2026-12-20 11:07 CLST
+
+- Revision `931eb259a3e9e7aa4c2efceae3809d927e9e06bb`: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50629191193) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50629191224) concluded success (workflow metadata, individual logs not inspected).
+- Three PostgreSQL logs at 14:07 UTC confirm authenticated TLS 1.3 session and disconnection after 3.098 seconds. Read-only SQL probe rejected before execution because external IP allowlist is empty. No network settings changed. Local encrypted export remains necessary; Render free database backup limitations reconfirmed at https://render.com/docs/postgresql-backups . No hosted recovery acceptance claimed.
+- Verified count remains 22/30. No provider calls, charges, infrastructure purchases or production deployment.
