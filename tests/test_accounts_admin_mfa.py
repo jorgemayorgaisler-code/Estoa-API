@@ -378,3 +378,14 @@ class AdminMFAIntegrationTests(unittest.TestCase):
         fresh = self.mfa.begin(self.token, "verify")
         self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", fresh)))
         self.assertEqual(self.summary(self.token), 200)
+
+    def test_assertion_equal_nonzero_counter_cannot_elevate_other_session(self):
+        self.enroll()
+        first = self.mfa.begin(self.token, "verify")
+        self.assertTrue(self.mfa.finish(self.token, "verify", self.authenticator.response("get", first, count=5)))
+        other = self.mfa.begin(self.other, "verify")
+        self.assertFalse(self.mfa.finish(self.other, "verify", self.authenticator.response("get", other, count=5)))
+        self.assertEqual(self.summary(self.other), 403)
+        fresh = self.mfa.begin(self.other, "verify")
+        self.assertTrue(self.mfa.finish(self.other, "verify", self.authenticator.response("get", fresh, count=6)))
+        self.assertEqual(self.summary(self.other), 200)
