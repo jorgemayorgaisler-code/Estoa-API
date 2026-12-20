@@ -146,3 +146,26 @@ class PaymentTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 provider_request(path, {"status":"authorized"})
         opener.assert_not_called()
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_authoritative_resource_helpers_use_get_and_reject_path_injection(self, opener):
+        from accounts_payments import fetch_subscription, fetch_authorized_payment, fetch_payment
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"id":"fixture"}'
+        for helper, identifier, expected in (
+            (fetch_subscription, "sub-test", "/preapproval/sub-test"),
+            (fetch_authorized_payment, 123, "/authorized_payments/123"),
+            (fetch_payment, 456, "/v1/payments/456"),
+        ):
+            with self.subTest(path=expected):
+                opener.reset_mock()
+                self.assertEqual(helper(identifier), {"id":"fixture"})
+                req = opener.return_value.open.call_args.args[0]
+                self.assertEqual(req.full_url, "https://api.mercadopago.com" + expected)
+                self.assertEqual(req.get_method(), "GET")
+                self.assertIsNone(req.data)
+                opener.reset_mock()
+                with self.assertRaises(ValueError):
+                    helper("../users/me")
+                opener.assert_not_called()
