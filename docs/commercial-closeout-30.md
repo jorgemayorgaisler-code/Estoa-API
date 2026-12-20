@@ -302,3 +302,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 ## Provider read-only endpoint regression — 2026-12-20
 
 - Commit `f58e8635beabcbb098f7f72cd29cbc67e22d39de` adds a mocked regression rejecting mutation requests to seller identity, subscription detail/search, authorized installment and payment endpoints before opening a connection. Implementation only; CI pending. Prior revision ecad3f4 Accounts run 50584275023 and Private transport run 50584275022 both concluded success (run metadata). Verified count remains 22/30. No provider calls or production changes.
+
+## Provider read-only endpoint CI — 2026-12-20
+
+- Revision `37907059c947ac04389111126279e632e379c682`: [Accounts run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50594713543) and [Private transport run](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50594713534) completed successfully (workflow metadata; individual test logs not inspected).
+- PostgreSQL sandbox logs at 08:07 UTC show authenticated TLS 1.3 connection and orderly disconnection, not backup or restore evidence.
+- Official subscription notification reference https://www.mercadopago.cl/developers/es/docs/subscriptions/subscription-notifications confirms routing to the application that created the resource and authoritative GET reconciliation. Authentic delivery remains open. Verified count 22/30; no provider calls or production changes.
