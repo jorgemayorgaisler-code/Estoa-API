@@ -274,3 +274,20 @@ class PaymentTests(unittest.TestCase):
         self.assertEqual(proxy.proxies, {})
         self.assertIsInstance(redirect, NoRedirect)
         self.assertEqual(opener.return_value.open.call_args.kwargs["timeout"], 15)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_redirect_error_is_sanitized(self, opener):
+        from io import BytesIO
+        from urllib.error import HTTPError
+        body = BytesIO(b"private redirect diagnostic")
+        opener.return_value.open.side_effect = HTTPError(
+            "https://api.mercadopago.com/v1/payments/123", 302,
+            "private redirect", {"Location":"https://example.test/private"}, body)
+        with self.assertRaises(HTTPError) as caught:
+            provider_request("/v1/payments/123")
+        self.assertEqual(caught.exception.code, 302)
+        self.assertEqual(caught.exception.url, "https://api.mercadopago.com")
+        self.assertNotIn("private", str(caught.exception))
+        self.assertTrue(body.closed)
+        self.assertEqual(opener.return_value.open.call_count, 1)
