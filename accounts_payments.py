@@ -15,6 +15,10 @@ class NoRedirect(HTTPRedirectHandler):
         raise HTTPError(req.full_url,code,"Provider redirect rejected",headers,fp)
 
 
+def _reject_json_constant(value):
+    raise ValueError("Invalid provider JSON constant")
+
+
 def read_provider_json(opener, request):
     try:
         with opener.open(request, timeout=15) as response:
@@ -25,7 +29,7 @@ def read_provider_json(opener, request):
     if len(raw) > 1048576:
         raise ValueError("Provider response too large")
     try:
-        result = json.loads(raw)
+        result = json.loads(raw, parse_constant=_reject_json_constant)
     except (ValueError, UnicodeError):
         raise ValueError("Invalid provider response") from None
     if not isinstance(result, dict):
