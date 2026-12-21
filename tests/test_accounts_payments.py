@@ -259,3 +259,18 @@ class PaymentTests(unittest.TestCase):
         for call in calls:
             self.assertEqual(call.args[0].get_method(), "GET")
             self.assertIsNone(call.args[0].data)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_disables_environment_proxies_and_redirects(self, opener):
+        from accounts_payments import NoRedirect
+        from urllib.request import ProxyHandler
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"id":"fixture"}'
+        with patch.dict("os.environ", {"HTTPS_PROXY":"https://proxy.example.test:8443"}):
+            self.assertEqual(provider_request("/v1/payments/123"), {"id":"fixture"})
+        proxy, redirect = opener.call_args.args
+        self.assertIsInstance(proxy, ProxyHandler)
+        self.assertEqual(proxy.proxies, {})
+        self.assertIsInstance(redirect, NoRedirect)
+        self.assertEqual(opener.return_value.open.call_args.kwargs["timeout"], 15)
