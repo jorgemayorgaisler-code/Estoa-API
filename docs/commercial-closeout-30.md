@@ -365,3 +365,8 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision c6b726cd3b32970434f079c55c36e13a3f22e952: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50718969304/job/156506556184) completed successfully, including unittest discovery and disposable restore steps (job metadata; raw test counts not inspected). [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50718969286) completed successfully.
 - Commit 07a99fc7bc5185eb0004905ed1be6fd7d1d2f05e adds mocked subscription search seller gate regression: wrong seller stops before search; verified test seller permits GET only. CI pending. Official contract: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/search-preapproval/get .
 - Render PostgreSQL logs at 04:06:59–04:07:02 UTC confirm authenticated TLS 1.3 connection and disconnection after 3.008 seconds; not hosted backup or restore evidence. No provider calls, charges, network changes or production deployment. Verified count remains 22/30; tasks 21 and 24–30 open.
+
+## Transport regression — 2026-12-21 07:07 America/Santiago
+
+- Commit `2f6abc1440a04e2d93c7e8ef70ce0b65e781efc3` adds a mocked regression for explicit empty proxy configuration, redirect rejection handler and 15-second timeout even with HTTPS_PROXY set. No provider calls; CI not yet verified.
+- Accounts run 50725816270 and private transport run 50725816238 for 07a99fc returned completed/success. Render sandbox logs at 10:07 UTC show authenticated TLS 1.3 session, not backup evidence. Verified count 22/30; no task closed, no production changes.
