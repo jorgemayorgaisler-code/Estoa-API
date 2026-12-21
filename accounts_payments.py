@@ -1,5 +1,6 @@
 """Internal Mercado Pago client. Not exposed or enabled in production."""
 import json
+import math
 import os
 import re
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
@@ -17,6 +18,13 @@ class NoRedirect(HTTPRedirectHandler):
 
 def _reject_json_constant(value):
     raise ValueError("Invalid provider JSON constant")
+
+
+def _finite_json_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("Invalid provider JSON number")
+    return result
 
 
 def _unique_json_object(pairs):
@@ -38,8 +46,8 @@ def read_provider_json(opener, request):
     if len(raw) > 1048576:
         raise ValueError("Provider response too large")
     try:
-        result = json.loads(raw, parse_constant=_reject_json_constant, object_pairs_hook=_unique_json_object)
-    except (ValueError, UnicodeError):
+        result = json.loads(raw, parse_constant=_reject_json_constant, parse_float=_finite_json_float, object_pairs_hook=_unique_json_object)
+    except (ValueError, UnicodeError, RecursionError):
         raise ValueError("Invalid provider response") from None
     if not isinstance(result, dict):
         raise ValueError("Invalid provider response")
