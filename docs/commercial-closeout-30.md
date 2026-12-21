@@ -347,3 +347,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Revision `463b6662cb834819c1743705ab11754d90256ccd`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50635334386/job/156243178101) decoded logs confirm 148 tests passed before and 120 after disposable database restore; `test_provider_response_size_boundary_and_invalid_encoding` passed in both runs. Restore used `pg_restore --exit-on-error` and `database_ready()` assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50635334181/job/156243178085) logs confirm 2 passed, 0 failed.
 - Render sandbox logs at 17:07 UTC confirm authenticated TLS 1.3 connection and normal disconnection; no hosted dump or restore evidence. No new test execution, provider calls, network changes or production deployment in this review. Tasks 21 and 24–30 remain open; verified count 22/30.
+
+## Subscription search regression — 2026-12-20 23:07 CLST
+
+- Commit `6d1edfb35485f7868552a97306fb50ef51b21475` adds mocked read-only subscription search coverage, including query preservation and rejection of fragments and queries on individual resources. CI verification pending; no external provider calls.
+- Previous revision 9f27d61: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50654596487) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50654596516) success (workflow metadata).
+- Three Render PostgreSQL logs at 2026-12-21 02:07 UTC confirm authenticated TLS 1.3 session and disconnection after 3.022 seconds, not recovery. No network changes or production deployment. Verified count remains 22/30.
