@@ -336,3 +336,15 @@ class PaymentTests(unittest.TestCase):
                 provider_request("/v1/payments/123")
         response.read.return_value = b'{"status":"approved","payment":{"id":1}}'
         self.assertEqual(provider_request("/v1/payments/123")["payment"]["id"], 1)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_rejects_float_overflow_and_excessive_nesting(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        for raw in (b'{"amount":1e999}', b'{"amount":-1e999}',
+                    b'{"nested":' + b'[' * 2000 + b'0' + b']' * 2000 + b'}'):
+            with self.subTest(size=len(raw)), self.assertRaisesRegex(ValueError, "Invalid provider response"):
+                response.read.return_value = raw
+                provider_request("/v1/payments/123")
+        response.read.return_value = b'{"amount":9.9e2}'
+        self.assertEqual(provider_request("/v1/payments/123")["amount"], 990)
