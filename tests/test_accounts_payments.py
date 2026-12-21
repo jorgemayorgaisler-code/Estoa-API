@@ -234,3 +234,28 @@ class PaymentTests(unittest.TestCase):
         self.assertEqual(req.get_method(), "GET")
         self.assertIsNone(req.data)
         self.assertEqual(opener.return_value.open.call_count, 1)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_subscription_search_requires_verified_seller(self, opener):
+        from unittest.mock import MagicMock
+        identity, search = MagicMock(), MagicMock()
+        identity.__enter__.return_value.read.return_value = b'{"id":1,"tags":["test_user"]}'
+        opener.return_value.open.return_value = identity
+        path = "/preapproval/search?status=pending&limit=20"
+        with self.assertRaises(RuntimeError):
+            provider_request(path)
+        self.assertEqual(opener.return_value.open.call_count, 1)
+        self.assertEqual(opener.return_value.open.call_args.args[0].full_url,
+                         "https://api.mercadopago.com/users/me")
+        opener.reset_mock()
+        identity.__enter__.return_value.read.return_value = b'{"id":3753384627,"tags":["test_user"]}'
+        search.__enter__.return_value.read.return_value = b'{"results":[]}'
+        opener.return_value.open.side_effect = [identity, search]
+        self.assertEqual(provider_request(path), {"results":[]})
+        calls = opener.return_value.open.call_args_list
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1].args[0].full_url, "https://api.mercadopago.com" + path)
+        for call in calls:
+            self.assertEqual(call.args[0].get_method(), "GET")
+            self.assertIsNone(call.args[0].data)
