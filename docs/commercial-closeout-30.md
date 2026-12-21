@@ -376,3 +376,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision 2f6abc1440a04e2d93c7e8ef70ce0b65e781efc3: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50776925721) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50776925565) completed successfully (workflow metadata, individual test logs not inspected).
 - Commit 558a3f4852bf857e907d7b358aecc5ac6ef66c26 adds mocked HTTP 302 error sanitization, response closure and single-request assertion. Implementation only; CI pending.
 - Render logs at 12:07 UTC confirm authenticated TLS 1.3 session and normal disconnection, not hosted recovery. Free database manual export requirement reconfirmed at https://render.com/docs/postgresql-backups . Verified count 22/30; no task closed, no provider calls, charges, network changes or production deployment.
+
+## CI and seller failure regression — 2026-12-21 10:07 Chile
+
+- Revision 558a3f4852bf857e907d7b358aecc5ac6ef66c26: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50797133595/job/156761743086) logs confirm 153 tests before and 125 after disposable restore; test_provider_redirect_error_is_sanitized passed in both suites; pg_restore --exit-on-error and database_ready assertion recorded. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50797133600) concluded success.
+- Commit 01301b19c7aff940aa1f163ec66a833e1a811fa6 adds mocked seller HTTP 401/403/429/503 cases asserting no checkout POST, sanitized errors and closed response body. CI pending; no provider calls.
+- Render sandbox logs at 13:07 UTC show authenticated TLS 1.3 connection and disconnection after 3.006 seconds; not backup evidence. Hosted export remains pending. Official free database limitations: https://render.com/docs/free and https://render.com/docs/postgresql-backups .
+- No task closed; 22/30 verified. No production changes, real charges, network changes or paid infrastructure.
