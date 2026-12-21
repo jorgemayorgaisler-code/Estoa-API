@@ -353,3 +353,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Commit `6d1edfb35485f7868552a97306fb50ef51b21475` adds mocked read-only subscription search coverage, including query preservation and rejection of fragments and queries on individual resources. CI verification pending; no external provider calls.
 - Previous revision 9f27d61: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50654596487) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50654596516) success (workflow metadata).
 - Three Render PostgreSQL logs at 2026-12-21 02:07 UTC confirm authenticated TLS 1.3 session and disconnection after 3.022 seconds, not recovery. No network changes or production deployment. Verified count remains 22/30.
+
+## Subscription search CI and encoded filters — 2026-12-21 00:07 CLST
+
+- Revision f9e357c73c20bac5568afd33f770c7dc0ee2c6b4: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50712068768/job/156484590887) raw logs confirm 149 tests before and 121 after disposable restore, including test_provider_search_query_is_read_only in both passes and database_ready assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50712068774/job/156484590982) reports 2 passed, 0 failed.
+- Commit c6b726cd3b32970434f079c55c36e13a3f22e952 adds mocked encoded payer email, status, sorting and pagination search regression; implementation only, CI pending. Reference: https://www.mercadopago.cl/developers/es/reference/online-payments/subscriptions/search-preapproval/get .
+- Three Render PostgreSQL logs at 03:07 UTC confirm authenticated TLS 1.3 session and normal disconnection after 3.091 seconds; not hosted recovery evidence. Verified count remains 22/30. No provider calls, charges, network changes or production deployment.
