@@ -291,3 +291,27 @@ class PaymentTests(unittest.TestCase):
         self.assertNotIn("private", str(caught.exception))
         self.assertTrue(body.closed)
         self.assertEqual(opener.return_value.open.call_count, 1)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"APP_USR-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_seller_http_failure_prevents_checkout(self, opener):
+        from io import BytesIO
+        from urllib.error import HTTPError
+        for status in (401, 403, 429, 503):
+            with self.subTest(status=status):
+                opener.reset_mock()
+                body = BytesIO(b"private seller diagnostic")
+                opener.return_value.open.side_effect = HTTPError(
+                    "https://api.mercadopago.com/users/me", status,
+                    "private seller diagnostic", {}, body)
+                with self.assertRaises(HTTPError) as caught:
+                    provider_request("/preapproval", {"status":"pending"})
+                self.assertEqual(caught.exception.code, status)
+                self.assertEqual(caught.exception.url, "https://api.mercadopago.com")
+                self.assertNotIn("private", str(caught.exception))
+                self.assertTrue(body.closed)
+                self.assertEqual(opener.return_value.open.call_count, 1)
+                req = opener.return_value.open.call_args.args[0]
+                self.assertEqual(req.full_url, "https://api.mercadopago.com/users/me")
+                self.assertEqual(req.get_method(), "GET")
+                self.assertIsNone(req.data)
