@@ -215,3 +215,22 @@ class PaymentTests(unittest.TestCase):
             with self.subTest(path=invalid), self.assertRaises(ValueError):
                 provider_request(invalid)
         opener.assert_not_called()
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_search_preserves_encoded_filters(self, opener):
+        from urllib.parse import urlencode
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"paging":{"offset":0,"limit":20,"total":0},"results":[]}'
+        query = urlencode({"payer_email":"buyer+fixture@example.test",
+                           "status":"pending,authorized","sort":"payer_id:asc",
+                           "offset":0,"limit":20})
+        path = "/preapproval/search?" + query
+        result = provider_request(path)
+        self.assertEqual(result["paging"]["total"], 0)
+        self.assertEqual(result["results"], [])
+        req = opener.return_value.open.call_args.args[0]
+        self.assertEqual(req.full_url, "https://api.mercadopago.com" + path)
+        self.assertEqual(req.get_method(), "GET")
+        self.assertIsNone(req.data)
+        self.assertEqual(opener.return_value.open.call_count, 1)
