@@ -383,3 +383,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Commit 01301b19c7aff940aa1f163ec66a833e1a811fa6 adds mocked seller HTTP 401/403/429/503 cases asserting no checkout POST, sanitized errors and closed response body. CI pending; no provider calls.
 - Render sandbox logs at 13:07 UTC show authenticated TLS 1.3 connection and disconnection after 3.006 seconds; not backup evidence. Hosted export remains pending. Official free database limitations: https://render.com/docs/free and https://render.com/docs/postgresql-backups .
 - No task closed; 22/30 verified. No production changes, real charges, network changes or paid infrastructure.
+
+## Strict provider JSON and CI — 2026-12-21 14:07 CLST
+
+- Revision 01301b19c7aff940aa1f163ec66a833e1a811fa6: Accounts run 50807491024 and Private Transport run 50807490881 completed successfully (workflow metadata verified in this run).
+- Commits 4ecd31623e9c472ce3417240d6d7265a3937e356 and e3ae738cb145aa2158a9af85d3e0bd403c67b8d7 reject non-standard NaN and Infinity JSON constants in provider responses and add three mocked regression cases. Implementation only; CI pending.
+- Render PostgreSQL logs at 17:07 UTC confirm authenticated TLS 1.3 session and normal disconnection after 3.007 seconds, not hosted recovery. Manual export remains pending; https://render.com/docs/postgresql-backups . Verified count remains 22/30. No provider calls, charges, network changes or production deployment.
