@@ -396,3 +396,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision `e3ae738cb145aa2158a9af85d3e0bd403c67b8d7`: [Accounts run 567](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50854103935) and [Private transport run 500](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50854104115) both completed successfully. Individual test logs not inspected in this run.
 - Render sandbox PostgreSQL logs at 19:07:00–19:07:03 UTC confirm authenticated TLS 1.3 AES-256-GCM connection and 3.007-second session. No archive or restore evidenced.
 - Verified count remains 22/30; no task closed. No provider calls, production changes, network changes or infrastructure purchases.
+
+## Duplicate JSON key hardening — 2026-12-21 19:07 Chile
+
+- Functional commit 571d9e6c2d2b7d5ccdffa8cc11dd325165c7017e rejects duplicate JSON object keys at every nesting level. Regression commit 2eb4c18ef16059147e1469da20c202d6f08f54f1 covers conflicting root status, nested payment IDs and valid response. CI status at inspection: []. No local execution claimed.
+- Render sandbox logs at 22:07:00–22:07:03 UTC show authenticated TLS 1.3 connection and 3.096-second session; no backup evidence.
+- SDK release notes https://github.com/mercadopago/sdk-python/releases report case preservation in 3.3.0 and timestamp tolerance unit fix in 3.4.0. Compare pinned SDK behavior with ESTOA before changing signature acceptance; no fallback added.
+- Verified count remains 22/30; no charges, production changes or infrastructure purchases.
