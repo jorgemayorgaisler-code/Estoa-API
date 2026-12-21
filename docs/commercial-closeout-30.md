@@ -370,3 +370,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 
 - Commit `2f6abc1440a04e2d93c7e8ef70ce0b65e781efc3` adds a mocked regression for explicit empty proxy configuration, redirect rejection handler and 15-second timeout even with HTTPS_PROXY set. No provider calls; CI not yet verified.
 - Accounts run 50725816270 and private transport run 50725816238 for 07a99fc returned completed/success. Render sandbox logs at 10:07 UTC show authenticated TLS 1.3 session, not backup evidence. Verified count 22/30; no task closed, no production changes.
+
+## Redirect error regression and transport CI — 2026-12-21 09:07 CLST
+
+- Revision 2f6abc1440a04e2d93c7e8ef70ce0b65e781efc3: [Accounts](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50776925721) and [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50776925565) completed successfully (workflow metadata, individual test logs not inspected).
+- Commit 558a3f4852bf857e907d7b358aecc5ac6ef66c26 adds mocked HTTP 302 error sanitization, response closure and single-request assertion. Implementation only; CI pending.
+- Render logs at 12:07 UTC confirm authenticated TLS 1.3 session and normal disconnection, not hosted recovery. Free database manual export requirement reconfirmed at https://render.com/docs/postgresql-backups . Verified count 22/30; no task closed, no provider calls, charges, network changes or production deployment.
