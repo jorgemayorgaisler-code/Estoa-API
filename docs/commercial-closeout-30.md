@@ -389,3 +389,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision 01301b19c7aff940aa1f163ec66a833e1a811fa6: Accounts run 50807491024 and Private Transport run 50807490881 completed successfully (workflow metadata verified in this run).
 - Commits 4ecd31623e9c472ce3417240d6d7265a3937e356 and e3ae738cb145aa2158a9af85d3e0bd403c67b8d7 reject non-standard NaN and Infinity JSON constants in provider responses and add three mocked regression cases. Implementation only; CI pending.
 - Render PostgreSQL logs at 17:07 UTC confirm authenticated TLS 1.3 session and normal disconnection after 3.007 seconds, not hosted recovery. Manual export remains pending; https://render.com/docs/postgresql-backups . Verified count remains 22/30. No provider calls, charges, network changes or production deployment.
+
+
+## JSON regression CI evidence — 2026-12-21 16:07 Chile
+
+- Revision `e3ae738cb145aa2158a9af85d3e0bd403c67b8d7`: [Accounts run 567](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50854103935) and [Private transport run 500](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50854104115) both completed successfully. Individual test logs not inspected in this run.
+- Render sandbox PostgreSQL logs at 19:07:00–19:07:03 UTC confirm authenticated TLS 1.3 AES-256-GCM connection and 3.007-second session. No archive or restore evidenced.
+- Verified count remains 22/30; no task closed. No provider calls, production changes, network changes or infrastructure purchases.
