@@ -325,3 +325,14 @@ class PaymentTests(unittest.TestCase):
                 response.read.return_value = raw
                 provider_request("/v1/payments/123")
 
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_rejects_duplicate_json_keys(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        for raw in (b'{"status":"rejected","status":"approved"}',
+                    b'{"payment":{"id":1,"id":2}}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                response.read.return_value = raw
+                provider_request("/v1/payments/123")
+        response.read.return_value = b'{"status":"approved","payment":{"id":1}}'
+        self.assertEqual(provider_request("/v1/payments/123")["payment"]["id"], 1)
