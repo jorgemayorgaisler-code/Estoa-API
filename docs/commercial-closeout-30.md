@@ -403,3 +403,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Render sandbox logs at 22:07:00–22:07:03 UTC show authenticated TLS 1.3 connection and 3.096-second session; no backup evidence.
 - SDK release notes https://github.com/mercadopago/sdk-python/releases report case preservation in 3.3.0 and timestamp tolerance unit fix in 3.4.0. Compare pinned SDK behavior with ESTOA before changing signature acceptance; no fallback added.
 - Verified count remains 22/30; no charges, production changes or infrastructure purchases.
+
+## Provider JSON boundary and CI — 2026-12-21 20:07 Chile
+
+- Revision 2eb4c18ef16059147e1469da20c202d6f08f54f1: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50910746239/job/157154497382) and [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50910745244/job/157154492333) completed successfully; job metadata confirms unittest discovery, disposable restore and transport steps. Individual test logs not inspected.
+- Functional commit d1ed24f52f994bbfc4b424ef642099e0752ee8b6 rejects exponent overflow to nonfinite floats and sanitizes excessive nesting errors. Regression commit 82bfb066a80fe07d698c49063ff5d0a9836d5629 covers positive/negative overflow, deep nesting and valid exponent notation. Implementation only; CI pending.
+- Render sandbox logs at 23:06:59–23:07:02 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.107 seconds, not backup evidence.
+- SDK release notes https://github.com/mercadopago/sdk-python/releases reconfirm timestamp and case handling fixes; no signature acceptance changes. Verified count remains 22/30; no task closed, provider calls, charges, production changes, network changes or infrastructure purchases.
