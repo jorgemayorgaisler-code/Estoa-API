@@ -315,3 +315,13 @@ class PaymentTests(unittest.TestCase):
                 self.assertEqual(req.full_url, "https://api.mercadopago.com/users/me")
                 self.assertEqual(req.get_method(), "GET")
                 self.assertIsNone(req.data)
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_nonfinite_provider_json_rejected(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        for raw in (b'{"amount":NaN}', b'{"amount":Infinity}', b'{"amount":-Infinity}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                response.read.return_value = raw
+                provider_request("/v1/payments/123")
+
