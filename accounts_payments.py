@@ -19,6 +19,15 @@ def _reject_json_constant(value):
     raise ValueError("Invalid provider JSON constant")
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate provider JSON key")
+        result[key] = value
+    return result
+
+
 def read_provider_json(opener, request):
     try:
         with opener.open(request, timeout=15) as response:
@@ -29,7 +38,7 @@ def read_provider_json(opener, request):
     if len(raw) > 1048576:
         raise ValueError("Provider response too large")
     try:
-        result = json.loads(raw, parse_constant=_reject_json_constant)
+        result = json.loads(raw, parse_constant=_reject_json_constant, object_pairs_hook=_unique_json_object)
     except (ValueError, UnicodeError):
         raise ValueError("Invalid provider response") from None
     if not isinstance(result, dict):
