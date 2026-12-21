@@ -197,3 +197,21 @@ class PaymentTests(unittest.TestCase):
             with self.subTest(size=len(raw)), self.assertRaises(ValueError):
                 response.read.return_value = raw
                 provider_request("/v1/payments/123")
+
+    @patch.dict("os.environ", {"ESTOA_MP_MODE":"sandbox", "ESTOA_MP_TEST_ACCESS_TOKEN":"TEST-example"}, clear=True)
+    @patch("accounts_payments.build_opener")
+    def test_provider_search_query_is_read_only(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"results":[]}'
+        path = "/preapproval/search?limit=10&offset=0"
+        self.assertEqual(provider_request(path), {"results":[]})
+        req = opener.return_value.open.call_args.args[0]
+        self.assertEqual(req.full_url, "https://api.mercadopago.com" + path)
+        self.assertEqual(req.get_method(), "GET")
+        self.assertIsNone(req.data)
+        opener.reset_mock()
+        for invalid in (path + "#fragment", "/preapproval/sub-test?limit=10",
+                        "/v1/payments/123?limit=10"):
+            with self.subTest(path=invalid), self.assertRaises(ValueError):
+                provider_request(invalid)
+        opener.assert_not_called()
