@@ -51,6 +51,16 @@ def read_provider_json(opener, request):
         raise ValueError("Invalid provider response") from None
     if not isinstance(result, dict):
         raise ValueError("Invalid provider response")
+    # Enforce a deterministic depth limit independent of Python's decoder.
+    pending = [(result, 1)]
+    while pending:
+        node, depth = pending.pop()
+        if isinstance(node, (dict, list)):
+            if depth > 64:
+                raise ValueError("Invalid provider response")
+            children = node.values() if isinstance(node, dict) else node
+            pending.extend((child, depth + 1) for child in children
+                           if isinstance(child, (dict, list)))
     return result
 
 
