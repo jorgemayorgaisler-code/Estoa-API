@@ -417,3 +417,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Accounts run 50921682134 [job logs](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50921682134/job/157191710614): 157 tests, one failure in excessive nesting (4012 bytes); restore step skipped. Private transport run 50921682104 succeeded. Current account CI is not green.
 - Commit 3ebf701dad429867d5827649c79b576d479eb001 enforces explicit iterative JSON container depth limit of 64, independent of interpreter recursion limits. Commit c6568606e1c35cc712b92b0036cab1cb38f276ac adds boundary and quoted-bracket tests. New CI not yet verified.
 - Render sandbox logs at 2026-12-22 00:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session (3.096 seconds); no dump or restore evidenced. No new task closed; historical verified count 22/30. No provider calls, production changes, network changes or paid infrastructure.
+
+
+## Corrective CI verification — 2026-12-21 22:07 Chile
+
+- Revision `c6568606e1c35cc712b92b0036cab1cb38f276ac`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50931925483/job/157226182031) logs confirm 157 tests passed before and 129 after disposable restore; excessive nesting regression passed in both suites, pg_restore --exit-on-error and database_ready assertion recorded. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50931925259) completed successfully. This supersedes the prior CI failure.
+- Render sandbox logs at 2026-12-22 01:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.100 seconds; no hosted dump or restore evidenced.
+- Official SDK release notes https://github.com/mercadopago/sdk-python/releases confirm case and timestamp fixes; no signature algorithm change or external acceptance claimed. Verified count remains 22/30. No production changes, provider calls, charges, network changes or infrastructure purchases.
