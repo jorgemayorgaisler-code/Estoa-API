@@ -346,5 +346,13 @@ class PaymentTests(unittest.TestCase):
             with self.subTest(size=len(raw)), self.assertRaisesRegex(ValueError, "Invalid provider response"):
                 response.read.return_value = raw
                 provider_request("/v1/payments/123")
+        # Root object counts as depth one; quoted brackets are not containers.
+        response.read.return_value = b'{"nested":' + b'[' * 63 + b'0' + b']' * 63 + b'}'
+        self.assertIn("nested", provider_request("/v1/payments/123"))
+        response.read.return_value = b'{"nested":' + b'[' * 64 + b'0' + b']' * 64 + b'}'
+        with self.assertRaisesRegex(ValueError, "Invalid provider response"):
+            provider_request("/v1/payments/123")
+        response.read.return_value = b'{"text":"' + b'[' * 100 + b'"}'
+        self.assertEqual(provider_request("/v1/payments/123")["text"], "[" * 100)
         response.read.return_value = b'{"amount":9.9e2}'
         self.assertEqual(provider_request("/v1/payments/123")["amount"], 990)
