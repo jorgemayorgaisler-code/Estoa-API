@@ -410,3 +410,10 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Functional commit d1ed24f52f994bbfc4b424ef642099e0752ee8b6 rejects exponent overflow to nonfinite floats and sanitizes excessive nesting errors. Regression commit 82bfb066a80fe07d698c49063ff5d0a9836d5629 covers positive/negative overflow, deep nesting and valid exponent notation. Implementation only; CI pending.
 - Render sandbox logs at 23:06:59–23:07:02 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.107 seconds, not backup evidence.
 - SDK release notes https://github.com/mercadopago/sdk-python/releases reconfirm timestamp and case handling fixes; no signature acceptance changes. Verified count remains 22/30; no task closed, provider calls, charges, production changes, network changes or infrastructure purchases.
+
+
+## CI regression correction — 2026-12-21 21:07 Chile
+
+- Accounts run 50921682134 [job logs](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50921682134/job/157191710614): 157 tests, one failure in excessive nesting (4012 bytes); restore step skipped. Private transport run 50921682104 succeeded. Current account CI is not green.
+- Commit 3ebf701dad429867d5827649c79b576d479eb001 enforces explicit iterative JSON container depth limit of 64, independent of interpreter recursion limits. Commit c6568606e1c35cc712b92b0036cab1cb38f276ac adds boundary and quoted-bracket tests. New CI not yet verified.
+- Render sandbox logs at 2026-12-22 00:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session (3.096 seconds); no dump or restore evidenced. No new task closed; historical verified count 22/30. No provider calls, production changes, network changes or paid infrastructure.
