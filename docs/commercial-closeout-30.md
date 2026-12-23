@@ -424,3 +424,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision `c6568606e1c35cc712b92b0036cab1cb38f276ac`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50931925483/job/157226182031) logs confirm 157 tests passed before and 129 after disposable restore; excessive nesting regression passed in both suites, pg_restore --exit-on-error and database_ready assertion recorded. [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50931925259) completed successfully. This supersedes the prior CI failure.
 - Render sandbox logs at 2026-12-22 01:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.100 seconds; no hosted dump or restore evidenced.
 - Official SDK release notes https://github.com/mercadopago/sdk-python/releases confirm case and timestamp fixes; no signature algorithm change or external acceptance claimed. Verified count remains 22/30. No production changes, provider calls, charges, network changes or infrastructure purchases.
+
+## Detailed CI evidence — 2026-12-23 07:07 Chile
+
+- Revision d7096770fe0556e198b3e3ae1b9fba046d775d3f: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50941643480/job/157258920945) decoded logs confirm 157 tests passed before and 129 after disposable restore, with pg_restore --exit-on-error and database_ready assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/50941643479/job/157258920873) concluded success. Existing runs, not new executions.
+- Render sandbox logs at 10:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.008 seconds; no hosted export or restore evidenced. Free instance manual export requirement confirmed at https://render.com/docs/postgresql-backups .
+- Verified count remains 22/30. No functional changes, provider calls, charges, network changes or production deployment.
