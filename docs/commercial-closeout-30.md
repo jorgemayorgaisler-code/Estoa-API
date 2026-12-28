@@ -436,3 +436,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision `75404647288f88f101120c89a80981c8d7cd0439`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/51305572556/job/158491250186) decoded logs confirm 157 tests passed before and 129 after disposable restore; [Private transport](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/51305572547) completed successfully. Existing executions, not new tests.
 - Render sandbox remains available, PostgreSQL 16, free plan, empty external allowlist, expires 2026-12-31T20:41:42Z. Three logs at 08:07 UTC confirm TLS 1.3 AES-256-GCM authenticated session lasting 3.007 seconds; not backup evidence. Manual export requirement: https://render.com/docs/postgresql-backups .
 - Verified count remains 22/30. Documentation evidence only; no functional changes, provider calls, charges, network changes or production deployment.
+
+## CI and recovery access evidence — 2026-12-28 15:07 Chile
+
+- [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/51542330946/job/159294003889): decoded logs confirm 157 tests passed before and 129 after disposable restore, including database_ready assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/51542331027/job/159294003759): decoded logs confirm 2 passed, 0 failed. Existing executions dated December 24, not newly executed tests.
+- Render sandbox available, PostgreSQL 16, free plan, expires 2026-12-31T20:41:42Z; empty external allowlist. Logs at 18:07 UTC show authenticated TLS 1.3 session lasting 3.006 seconds. Read-only SQL probe rejected before execution due to empty allowlist; no network changes. Manual encrypted export and isolated restore remain pending. https://render.com/docs/postgresql-backups
+- Verified count remains 22/30. Documentation evidence only; no functional changes, provider calls, charges or production deployment.
