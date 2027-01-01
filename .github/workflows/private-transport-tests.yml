@@ -1,0 +1,15 @@
+name: Private transport tests
+on:
+  pull_request:
+  push:
+    branches: [feature/accounts-foundation]
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node --experimental-default-type=module --test web/tests/privateApi.test.mjs

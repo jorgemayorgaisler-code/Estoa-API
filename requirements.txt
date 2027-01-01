@@ -2,3 +2,9 @@ fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 pandas>=2.2,<3
 astral>=3.2,<4
+argon2-cffi==25.1.0
+psycopg[binary]==3.2.13
+webauthn==3.0.1
+
+# Temporary compatibility pin: FastAPI telemetry fails with 1.46.0 (CI 47421332738).
+opentelemetry-api==1.45.3
