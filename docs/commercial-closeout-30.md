@@ -448,3 +448,9 @@ Verified checklist tasks remain **22 of 30 (73.3%)**. Tasks 21 and 24–30 remai
 - Revision `ed9a497e069c4e6af2937a77ed1779dee049d18c`: [Accounts job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/52354622487/job/161930751639) decoded logs confirm 157 tests passed before and 129 after disposable restore, including database_ready assertion. [Private transport job](https://github.com/jorgemayorgaisler-code/Estoa-API/actions/runs/52354622495/job/161930751595) confirms 2 passed, 0 failed. Existing runs, not new executions.
 - Render sandbox logs at 22:07 UTC confirm authenticated TLS 1.3 AES-256-GCM session lasting 3.012 seconds; not backup or restore evidence. Manual export remains necessary: https://render.com/docs/postgresql-backups .
 - Verified count remains 22/30; tasks 21 and 24–30 remain open. No functional changes, provider calls, charges, network changes or production deployment.
+
+## 2027-01-01 — expired sandbox contingency
+
+- Render metadata confirms `estoa-db-sandbox` suspended for billing, free PostgreSQL 16, empty external allowlist, expiration 2026-12-31T20:41:42Z. Estimated deletion 2027-01-14T20:41:42Z per https://render.com/docs/free. No SQL access or archive recovery established.
+- Commit `af864f9e9ab80ee5246f399b2c2b824fcd0266a4` documents encrypted archive inventory, isolated restore and synthetic-only rebuild limitations in [recovery procedure](render-sandbox-recovery.md). Documentation only; no new tests executed.
+- Existing Accounts run 52354622487 and Private transport run 52354622495 rechecked: completed/success (workflow metadata). No new raw logs inspected. Verified count 22/30; tasks 21 and 24–30 remain open. No provider calls, charges, infrastructure changes or production deployment.
